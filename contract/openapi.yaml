@@ -1,0 +1,991 @@
+openapi: 3.1.0
+info:
+  title: SAHLA API
+  version: 1.0.0
+  description: |
+    Contract between the SAHLA backend and frontend. This file is the source of truth.
+    Any change goes through the process in contract/README.md.
+
+    Authentication:
+    - Citizen routes under /cases/{case_code} require the `X-Case-Token` header, returned once
+      when the case is created. Citizens have no account.
+    - Officer routes under /officer require `Authorization: Bearer <access_token>` from /auth/login.
+
+    All error responses use the `Error` schema. All texts shown to users come as `LocalizedText`.
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Local backend
+  - url: http://localhost:4010
+    description: Prism mock server (see contract/README.md)
+
+tags:
+  - name: system
+  - name: procedures
+  - name: assistant
+  - name: cases
+  - name: documents
+  - name: officer
+  - name: deadlines
+
+paths:
+  /health:
+    get:
+      tags: [system]
+      operationId: getHealth
+      summary: Backend status and demo mode flag
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+
+  /procedures:
+    get:
+      tags: [procedures]
+      operationId: listProcedures
+      summary: List available procedures
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ProcedureSummary" }
+
+  /procedures/{procedure_id}:
+    get:
+      tags: [procedures]
+      operationId: getProcedure
+      summary: Full procedure with its official requirements and sources
+      parameters:
+        - $ref: "#/components/parameters/ProcedureId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Procedure" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /assistant/ask:
+    post:
+      tags: [assistant]
+      operationId: askText
+      summary: Ask a question in text (Darija, Arabic or French)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AskTextRequest" }
+      responses:
+        "200":
+          description: Answer grounded on the procedures catalog
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AssistantAnswer" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "502": { $ref: "#/components/responses/AiError" }
+        "504": { $ref: "#/components/responses/AiTimeout" }
+
+  /assistant/ask-audio:
+    post:
+      tags: [assistant]
+      operationId: askAudio
+      summary: Ask a question by voice (max 60 s, max 2 MB)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [audio]
+              properties:
+                audio:
+                  type: string
+                  format: binary
+                  description: audio/webm, audio/ogg, audio/mp4, audio/mpeg or audio/wav
+                language_hint: { $ref: "#/components/schemas/Language" }
+                procedure_id:
+                  type: string
+      responses:
+        "200":
+          description: Answer, with the transcript of the question
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AssistantAnswer" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "502": { $ref: "#/components/responses/AiError" }
+        "504": { $ref: "#/components/responses/AiTimeout" }
+
+  /tts:
+    post:
+      tags: [assistant]
+      operationId: textToSpeech
+      summary: Generate speech for a text. If audio_url is null, the frontend falls back to speechSynthesis.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TtsRequest" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TtsResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+
+  /audio/{audio_id}:
+    get:
+      tags: [assistant]
+      operationId: getAudio
+      summary: Generated audio file (cached)
+      parameters:
+        - name: audio_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Audio file
+          content:
+            audio/mpeg:
+              schema: { type: string, format: binary }
+            audio/wav:
+              schema: { type: string, format: binary }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /cases:
+    post:
+      tags: [cases]
+      operationId: createCase
+      summary: Create a case for a procedure. Returns the case token ONCE.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateCaseRequest" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CaseCreated" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /cases/{case_code}:
+    get:
+      tags: [cases]
+      operationId: getCase
+      summary: Case with documents, verdict and officer's missing list
+      security: [{ caseToken: [] }]
+      parameters:
+        - $ref: "#/components/parameters/CaseCode"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Case" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [cases]
+      operationId: deleteCase
+      summary: Delete the case, its files and extracted data
+      security: [{ caseToken: [] }]
+      parameters:
+        - $ref: "#/components/parameters/CaseCode"
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /cases/{case_code}/documents:
+    post:
+      tags: [documents]
+      operationId: uploadDocument
+      summary: |
+        Upload ONE document made of 1 to 10 files (e.g. a 3-page PDF or 3 photos of the same paper).
+        Does not analyze it: call /analyze next. Max 10 MB per file, 15 documents per case.
+      security: [{ caseToken: [] }]
+      parameters:
+        - $ref: "#/components/parameters/CaseCode"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [files]
+              properties:
+                files:
+                  type: array
+                  minItems: 1
+                  maxItems: 10
+                  items:
+                    type: string
+                    format: binary
+                    description: image/jpeg, image/png, image/webp or application/pdf
+      responses:
+        "201":
+          description: Uploaded (status = uploaded)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Document" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "415": { $ref: "#/components/responses/UnsupportedFile" }
+
+  /cases/{case_code}/documents/demo:
+    post:
+      tags: [documents]
+      operationId: attachDemoDocument
+      summary: Attach a bundled demo document by ID (demo mode or always available for testing)
+      security: [{ caseToken: [] }]
+      parameters:
+        - $ref: "#/components/parameters/CaseCode"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [demo_document_id]
+              properties:
+                demo_document_id: { type: string, examples: ["demo-birth-certificate-expired"] }
+      responses:
+        "201":
+          description: Attached (status = uploaded)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Document" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /demo/documents:
+    get:
+      tags: [documents]
+      operationId: listDemoDocuments
+      summary: List bundled demo documents (fictional, watermarked)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/DemoDocument" }
+
+  /cases/{case_code}/documents/{document_id}:
+    delete:
+      tags: [documents]
+      operationId: deleteDocument
+      summary: Remove a document from the case. The verdict is recomputed.
+      security: [{ caseToken: [] }]
+      parameters:
+        - $ref: "#/components/parameters/CaseCode"
+        - $ref: "#/components/parameters/DocumentId"
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /cases/{case_code}/documents/{document_id}/analyze:
+    post:
+      tags: [documents]
+      operationId: analyzeDocument
+      summary: |
+        Run AI extraction on one document (synchronous, up to ~40 s). Idempotent: analyzing an
+        already analyzed document returns the cached result. The frontend runs at most 3 in parallel.
+        After each analysis, the case verdict is recomputed (GET /cases/{case_code}).
+      security: [{ caseToken: [] }]
+      parameters:
+        - $ref: "#/components/parameters/CaseCode"
+        - $ref: "#/components/parameters/DocumentId"
+      responses:
+        "200":
+          description: Analyzed (status = done or failed)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Document" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: Demo mode, user-uploaded file → live analysis unavailable
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "502": { $ref: "#/components/responses/AiError" }
+        "504": { $ref: "#/components/responses/AiTimeout" }
+
+  /cases/{case_code}/qr:
+    post:
+      tags: [cases]
+      operationId: issueQr
+      summary: Issue the "Dossier wajed" QR payload. Only when verdict.can_issue_qr is true.
+      security: [{ caseToken: [] }]
+      parameters:
+        - $ref: "#/components/parameters/CaseCode"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/QrPayload" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "409":
+          description: Case not complete (error.code = case_not_complete)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /cases/{case_code}/signature:
+    post:
+      tags: [cases]
+      operationId: uploadSignature
+      summary: (P1) On-screen signature as a PNG image
+      security: [{ caseToken: [] }]
+      parameters:
+        - $ref: "#/components/parameters/CaseCode"
+      requestBody:
+        required: true
+        content:
+          image/png:
+            schema: { type: string, format: binary }
+      responses:
+        "204": { description: Saved }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /auth/login:
+    post:
+      tags: [officer]
+      operationId: officerLogin
+      summary: Officer login (seeded demo accounts)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginRequest" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LoginResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /officer/cases/{case_code}:
+    get:
+      tags: [officer]
+      operationId: officerGetCase
+      summary: Case opened from the QR code, with the full procedure requirements
+      security: [{ officerBearer: [] }]
+      parameters:
+        - $ref: "#/components/parameters/CaseCode"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OfficerCaseView" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /officer/cases/{case_code}/missing-list:
+    post:
+      tags: [officer]
+      operationId: officerSendMissingList
+      summary: |
+        Send ONE complete list of missing items. The backend translates the note into the citizen's
+        language. Case status becomes sent_back.
+      security: [{ officerBearer: [] }]
+      parameters:
+        - $ref: "#/components/parameters/CaseCode"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MissingListRequest" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MissingList" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /officer/cases/{case_code}/validate:
+    post:
+      tags: [officer]
+      operationId: officerValidateCase
+      summary: Officer accepts the file. Case status becomes validated.
+      security: [{ officerBearer: [] }]
+      parameters:
+        - $ref: "#/components/parameters/CaseCode"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Case" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /deadlines:
+    get:
+      tags: [deadlines]
+      operationId: listDeadlines
+      summary: (P1) Upcoming deadlines (e.g. tax), from verified configuration
+      parameters:
+        - name: agency
+          in: query
+          required: false
+          schema: { $ref: "#/components/schemas/Agency" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Deadline" }
+
+  /deadlines/{deadline_id}/ics:
+    get:
+      tags: [deadlines]
+      operationId: getDeadlineIcs
+      summary: (P1) Calendar file with a reminder before the deadline
+      parameters:
+        - name: deadline_id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: lang
+          in: query
+          required: false
+          schema: { $ref: "#/components/schemas/Language" }
+      responses:
+        "200":
+          description: iCalendar file
+          content:
+            text/calendar:
+              schema: { type: string }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+components:
+  securitySchemes:
+    caseToken:
+      type: apiKey
+      in: header
+      name: X-Case-Token
+    officerBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    CaseCode:
+      name: case_code
+      in: path
+      required: true
+      schema: { type: string, pattern: "^SAH-[A-Z0-9]{6}$", examples: ["SAH-7K2M9Q"] }
+    DocumentId:
+      name: document_id
+      in: path
+      required: true
+      schema: { type: string }
+    ProcedureId:
+      name: procedure_id
+      in: path
+      required: true
+      schema: { type: string, examples: ["auto-entrepreneur-registration"] }
+
+  responses:
+    BadRequest:
+      description: Invalid input (error.code = validation_error)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unauthorized:
+      description: Missing or invalid token
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    TooLarge:
+      description: File too large or too many files
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    UnsupportedFile:
+      description: Unsupported, corrupted or encrypted file
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    AiError:
+      description: AI provider error or invalid AI response (retryable)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    AiTimeout:
+      description: AI provider timeout (retryable)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+  schemas:
+    Language:
+      type: string
+      enum: [fr, ar, darija]
+      description: darija is written in Arabic script
+
+    LocalizedText:
+      type: object
+      required: [fr, ar]
+      properties:
+        fr: { type: string }
+        ar: { type: string }
+        darija: { type: [string, "null"] }
+      examples:
+        - fr: "Extrait de naissance"
+          ar: "شهادة الميلاد"
+          darija: "شهادة الميلاد"
+
+    Agency:
+      type: string
+      enum: [ANAE, DGI, CASNOS, other]
+
+    DataStatus:
+      type: string
+      enum: [verified, to_verify]
+      description: to_verify items are shown with a "to verify" badge and must never be presented as official
+
+    Source:
+      type: object
+      required: [title, consulted_on]
+      properties:
+        title: { type: string, examples: ["Official procedure page"] }
+        url: { type: [string, "null"], format: uri }
+        reference: { type: [string, "null"], description: "Official document reference (decree, circular, form number)" }
+        consulted_on: { type: string, format: date }
+
+    Health:
+      type: object
+      required: [status, demo_mode, version]
+      properties:
+        status: { type: string, enum: [ok] }
+        demo_mode: { type: boolean }
+        version: { type: string }
+
+    ProcedureSummary:
+      type: object
+      required: [id, agency, title, data_status]
+      properties:
+        id: { type: string }
+        agency: { $ref: "#/components/schemas/Agency" }
+        title: { $ref: "#/components/schemas/LocalizedText" }
+        data_status: { $ref: "#/components/schemas/DataStatus" }
+
+    Procedure:
+      type: object
+      required: [id, agency, title, summary, requirements, data_status, updated_at]
+      properties:
+        id: { type: string }
+        agency: { $ref: "#/components/schemas/Agency" }
+        title: { $ref: "#/components/schemas/LocalizedText" }
+        summary: { $ref: "#/components/schemas/LocalizedText" }
+        requirements:
+          type: array
+          items: { $ref: "#/components/schemas/RequirementItem" }
+        bring_in_person:
+          type: array
+          description: Items to bring physically, never uploaded (e.g. original ID card)
+          items: { $ref: "#/components/schemas/LocalizedText" }
+        data_status: { $ref: "#/components/schemas/DataStatus" }
+        updated_at: { type: string, format: date-time }
+
+    RequirementItem:
+      type: object
+      required: [id, document_type, label, required, must_not_be_expired, required_fields, status]
+      properties:
+        id: { type: string, examples: ["req-birth-certificate"] }
+        document_type:
+          type: string
+          description: Document type id used by the extraction (e.g. birth_certificate)
+        label: { $ref: "#/components/schemas/LocalizedText" }
+        required: { type: boolean }
+        max_age_days:
+          type: [integer, "null"]
+          description: Max age from the issue date, if the official rule sets one
+        must_not_be_expired:
+          type: boolean
+          description: The document has an expiry date that must be in the future
+        required_fields:
+          type: array
+          description: Field keys that must be present in the extraction (e.g. full_name, issue_date)
+          items: { type: string }
+        notes: { $ref: "#/components/schemas/LocalizedText" }
+        source:
+          oneOf:
+            - $ref: "#/components/schemas/Source"
+            - type: "null"
+        status: { $ref: "#/components/schemas/DataStatus" }
+        verified_by: { type: [string, "null"] }
+
+    AskTextRequest:
+      type: object
+      required: [question]
+      properties:
+        question: { type: string, minLength: 1, maxLength: 1000 }
+        language_hint: { $ref: "#/components/schemas/Language" }
+        procedure_id: { type: [string, "null"] }
+        want_audio: { type: boolean, default: true }
+
+    AssistantAnswer:
+      type: object
+      required: [answer, answer_language, cited_requirement_ids, out_of_scope, demo]
+      properties:
+        transcript:
+          type: [string, "null"]
+          description: Transcript of the voice question (ask-audio only), shown as subtitles
+        answer: { type: string, description: "Short answer, also used as subtitles" }
+        answer_language: { $ref: "#/components/schemas/Language" }
+        procedure_id: { type: [string, "null"] }
+        cited_requirement_ids:
+          type: array
+          items: { type: string }
+        out_of_scope:
+          type: boolean
+          description: true when the catalog has no answer; the answer then suggests asking at the counter
+        audio_url: { type: [string, "null"], description: "Relative URL to GET /audio/{id}; null → use speechSynthesis" }
+        demo: { type: boolean, description: "true when the answer is pre-recorded (demo mode)" }
+      examples:
+        - transcript: "واش لازم باش ندير أوطو أونتروبرونور؟"
+          answer: "باش تسجل أوطو أونتروبرونور لازمك هاد الوثائق: ..."
+          answer_language: darija
+          procedure_id: auto-entrepreneur-registration
+          cited_requirement_ids: ["req-id-card", "req-birth-certificate"]
+          out_of_scope: false
+          audio_url: "/audio/a1b2c3"
+          demo: false
+
+    TtsRequest:
+      type: object
+      required: [text, language]
+      properties:
+        text: { type: string, minLength: 1, maxLength: 1500 }
+        language: { $ref: "#/components/schemas/Language" }
+
+    TtsResponse:
+      type: object
+      required: [audio_url]
+      properties:
+        audio_url: { type: [string, "null"] }
+
+    CreateCaseRequest:
+      type: object
+      required: [procedure_id, citizen_name_latin, language]
+      properties:
+        procedure_id: { type: string }
+        citizen_name_latin: { type: string, minLength: 2, maxLength: 120, examples: ["Fatima Benali"] }
+        citizen_name_arabic: { type: [string, "null"], maxLength: 120, examples: ["فاطمة بن علي"] }
+        language: { $ref: "#/components/schemas/Language" }
+
+    CaseStatus:
+      type: string
+      enum: [draft, complete, sent_back, validated]
+      description: |
+        draft: documents being added/checked. complete: verdict complete, QR issuable.
+        sent_back: officer sent a missing list. validated: officer accepted the file.
+        Adding or removing a document in complete or sent_back moves the case back to draft.
+
+    Case:
+      type: object
+      required: [case_code, procedure_id, status, citizen_name_latin, language, documents, created_at, expires_at, demo]
+      properties:
+        case_code: { type: string, examples: ["SAH-7K2M9Q"] }
+        procedure_id: { type: string }
+        status: { $ref: "#/components/schemas/CaseStatus" }
+        citizen_name_latin: { type: string }
+        citizen_name_arabic: { type: [string, "null"] }
+        language: { $ref: "#/components/schemas/Language" }
+        documents:
+          type: array
+          items: { $ref: "#/components/schemas/Document" }
+        verdict:
+          oneOf:
+            - $ref: "#/components/schemas/Verdict"
+            - type: "null"
+          description: null until at least one document is analyzed
+        missing_list:
+          oneOf:
+            - $ref: "#/components/schemas/MissingList"
+            - type: "null"
+        has_signature: { type: boolean, default: false }
+        created_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time, description: "Files and data are deleted after this date" }
+        demo: { type: boolean }
+
+    CaseCreated:
+      allOf:
+        - $ref: "#/components/schemas/Case"
+        - type: object
+          required: [case_token]
+          properties:
+            case_token:
+              type: string
+              description: Returned ONLY here. The frontend stores it (localStorage) and sends it as X-Case-Token.
+
+    DocumentStatus:
+      type: string
+      enum: [uploaded, analyzing, done, failed, rejected]
+      description: rejected = identity card detected where not allowed, or corrupted file
+
+    DocumentFile:
+      type: object
+      required: [id, filename, content_type, size_bytes]
+      properties:
+        id: { type: string }
+        filename: { type: string }
+        content_type: { type: string }
+        size_bytes: { type: integer }
+        pages: { type: [integer, "null"] }
+
+    Document:
+      type: object
+      required: [id, status, files]
+      properties:
+        id: { type: string }
+        status: { $ref: "#/components/schemas/DocumentStatus" }
+        files:
+          type: array
+          items: { $ref: "#/components/schemas/DocumentFile" }
+        demo_document_id: { type: [string, "null"] }
+        extraction:
+          oneOf:
+            - $ref: "#/components/schemas/Extraction"
+            - type: "null"
+        error:
+          oneOf:
+            - $ref: "#/components/schemas/ErrorBody"
+            - type: "null"
+
+    DemoDocument:
+      type: object
+      required: [id, label, thumbnail_url]
+      properties:
+        id: { type: string }
+        label: { $ref: "#/components/schemas/LocalizedText" }
+        thumbnail_url: { type: string }
+
+    Confidence:
+      type: string
+      enum: [high, medium, low]
+
+    ExtractedField:
+      type: object
+      required: [key, value]
+      properties:
+        key: { type: string, description: "From the procedure's required_fields, or other" }
+        value: { type: string, description: "Exactly as written. ID numbers are never returned (masked)." }
+
+    Extraction:
+      type: object
+      required: [document_type, readable, fields, confidence, handwritten]
+      properties:
+        document_type: { type: string, description: "A document_type of the procedure, or other / unknown" }
+        readable: { type: boolean }
+        unreadable_reason: { type: [string, "null"] }
+        name_on_document_raw: { type: [string, "null"] }
+        issue_date_raw: { type: [string, "null"] }
+        issue_date_iso: { type: [string, "null"], format: date, description: "Computed by backend code, DD/MM/YYYY assumption" }
+        expiry_date_raw: { type: [string, "null"] }
+        expiry_date_iso: { type: [string, "null"], format: date, description: "Computed by backend code" }
+        issuing_authority: { type: [string, "null"] }
+        fields:
+          type: array
+          items: { $ref: "#/components/schemas/ExtractedField" }
+        handwritten: { type: boolean }
+        confidence: { $ref: "#/components/schemas/Confidence" }
+
+    VerdictResult:
+      type: string
+      enum: [ok, missing, expired, too_old, unreadable, needs_human_check]
+      description: |
+        missing/expired/too_old/unreadable on a required item → case incomplete.
+        needs_human_check never blocks; it is highlighted for the officer.
+
+    ReasonCode:
+      type: string
+      enum:
+        - name_mismatch
+        - date_unparseable
+        - required_field_missing
+        - low_confidence
+        - duplicate_document
+        - requirement_to_verify
+
+    VerdictItem:
+      type: object
+      required: [requirement_id, result, reasons, document_ids, message]
+      properties:
+        requirement_id: { type: string }
+        result: { $ref: "#/components/schemas/VerdictResult" }
+        reasons:
+          type: array
+          items: { $ref: "#/components/schemas/ReasonCode" }
+        document_ids:
+          type: array
+          items: { type: string }
+        message:
+          $ref: "#/components/schemas/LocalizedText"
+          description: Plain-language explanation for the citizen
+
+    Verdict:
+      type: object
+      required: [complete, can_issue_qr, items, computed_at, pending_documents]
+      properties:
+        complete: { type: boolean }
+        can_issue_qr: { type: boolean }
+        pending_documents:
+          type: integer
+          description: Documents not yet analyzed. Verdict is final only when 0.
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/VerdictItem" }
+        computed_at: { type: string, format: date-time }
+
+    QrPayload:
+      type: object
+      required: [case_code, payload, issued_at]
+      properties:
+        case_code: { type: string }
+        payload:
+          type: string
+          description: Text to encode in the QR code. Contains no personal data.
+          examples: ["SAHLA:SAH-7K2M9Q"]
+        issued_at: { type: string, format: date-time }
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string }
+
+    Officer:
+      type: object
+      required: [id, name, office]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        office: { type: string, examples: ["ANAE — demo office"] }
+
+    LoginResponse:
+      type: object
+      required: [access_token, expires_in, officer]
+      properties:
+        access_token: { type: string }
+        expires_in: { type: integer, description: "Seconds" }
+        officer: { $ref: "#/components/schemas/Officer" }
+
+    OfficerCaseView:
+      type: object
+      required: [case, procedure]
+      properties:
+        case: { $ref: "#/components/schemas/Case" }
+        procedure: { $ref: "#/components/schemas/Procedure" }
+
+    MissingListRequest:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            properties:
+              requirement_id: { type: [string, "null"] }
+              free_text_fr: { type: [string, "null"], maxLength: 300 }
+        note_fr: { type: [string, "null"], maxLength: 1000 }
+
+    MissingList:
+      type: object
+      required: [items, created_at, created_by]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [label]
+            properties:
+              requirement_id: { type: [string, "null"] }
+              label: { $ref: "#/components/schemas/LocalizedText" }
+        note:
+          oneOf:
+            - $ref: "#/components/schemas/LocalizedText"
+            - type: "null"
+          description: Officer note, original fr + AI translation (ar, darija)
+        created_at: { type: string, format: date-time }
+        created_by: { type: string }
+
+    Deadline:
+      type: object
+      required: [id, agency, title, due_date, source, status]
+      properties:
+        id: { type: string }
+        agency: { $ref: "#/components/schemas/Agency" }
+        title: { $ref: "#/components/schemas/LocalizedText" }
+        due_date: { type: string, format: date }
+        source:
+          oneOf:
+            - $ref: "#/components/schemas/Source"
+            - type: "null"
+        status: { $ref: "#/components/schemas/DataStatus" }
+
+    ErrorCode:
+      type: string
+      enum:
+        - validation_error
+        - unauthorized
+        - forbidden
+        - not_found
+        - file_too_large
+        - too_many_files
+        - unsupported_file
+        - corrupted_file
+        - case_not_complete
+        - demo_mode_live_unavailable
+        - ai_timeout
+        - ai_unavailable
+        - ai_invalid_response
+        - rate_limited
+        - internal_error
+
+    ErrorBody:
+      type: object
+      required: [code, message, retryable]
+      properties:
+        code: { $ref: "#/components/schemas/ErrorCode" }
+        message: { $ref: "#/components/schemas/LocalizedText" }
+        retryable: { type: boolean }
+        details: { type: [object, "null"] }
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { $ref: "#/components/schemas/ErrorBody" }
