@@ -90,15 +90,20 @@ def test_duplicate_requirement_ids_make_procedure_unavailable(tmp_path, monkeypa
     assert response.json()["error"]["code"] == "not_found"
 
 
-def test_bundled_placeholder_procedures_are_explicitly_unverified():
+def test_bundled_procedures_cite_a_source_for_every_verified_requirement():
     client = TestClient(app)
     response = client.get("/api/v1/procedures")
     assert response.status_code == 200
     procedures = response.json()
     assert {item["agency"] for item in procedures} == {"ANAE", "DGI", "CASNOS"}
-    assert all(item["data_status"] == "to_verify" for item in procedures)
 
     for summary in procedures:
         detail = client.get(f"/api/v1/procedures/{summary['id']}").json()
-        assert detail["requirements"][0]["status"] == "to_verify"
-        assert detail["requirements"][0]["source"] is None
+        statuses = {requirement["status"] for requirement in detail["requirements"]}
+        if summary["data_status"] == "verified":
+            assert statuses == {"verified"}
+        for requirement in detail["requirements"]:
+            if requirement["status"] == "verified":
+                source = requirement["source"] or {}
+                assert source.get("url") or source.get("reference")
+                assert requirement["verified_by"]

@@ -4,6 +4,7 @@ Return two translations:
 - ar: Modern Standard Arabic.
 - darija: ALGERIAN Arabic dialect (not Moroccan, not Middle-Eastern), written in Arabic script, with simple everyday words.
   Algerian words: ناقص / ناقصتك (missing), لازمك (you need), ارجع / ولّي (come back), جيب (bring), قبل (before), نسخة / نسخ (copies), دروك (now), واش (what).
+  Administration words: guichet = الشباك (never النافذة), dossier = الملف (darija: الدوسي also fine), délai = الأجل / المدة.
   Never use Moroccan words: يخصك, خصك, خصتك, دابا, شنو, بزاف ديال.
   Example: "Il manque l'acte de naissance. Revenez avec 2 photos." -> darija: "شهادة الميلاد ناقصة. ارجع وجيب معاك 2 صور."
 

@@ -548,7 +548,7 @@ components:
       name: procedure_id
       in: path
       required: true
-      schema: { type: string, examples: ["auto-entrepreneur-registration"] }
+      schema: { type: string, examples: ["anae-registration"] }
 
   responses:
     BadRequest:
@@ -729,7 +729,7 @@ components:
         - transcript: "واش لازم باش ندير أوطو أونتروبرونور؟"
           answer: "باش تسجل أوطو أونتروبرونور لازمك هاد الوثائق: ..."
           answer_language: darija
-          procedure_id: auto-entrepreneur-registration
+          procedure_id: anae-registration
           cited_requirement_ids: ["req-id-card", "req-birth-certificate"]
           out_of_scope: false
           audio_url: "/audio/a1b2c3"

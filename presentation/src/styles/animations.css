@@ -1,0 +1,257 @@
+/* SAHLA Foreground Choreography — Restrained, Fluid, Never Competing with the Wave */
+
+/* Slide-level directional emergence through the wake of the wave */
+@keyframes slideEmergeForward {
+  0% {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0);
+    filter: blur(2.5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+}
+
+@keyframes slideEmergeBackward {
+  0% {
+    opacity: 0;
+    transform: translate3d(-18px, 0, 0);
+    filter: blur(2.5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+}
+
+@keyframes slideDissolveForward {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-14px, 0, 0);
+    filter: blur(2px);
+  }
+}
+
+@keyframes slideDissolveBackward {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(14px, 0, 0);
+    filter: blur(2px);
+  }
+}
+
+.slide-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  will-change: opacity, transform, filter;
+}
+
+.slide-layer--enter-forward {
+  animation: slideEmergeForward 720ms var(--ease-cinematic) 140ms both;
+}
+
+.slide-layer--enter-backward {
+  animation: slideEmergeBackward 720ms var(--ease-cinematic) 140ms both;
+}
+
+.slide-layer--enter-initial {
+  animation: gentleReveal 900ms var(--ease-cinematic) 80ms both;
+}
+
+.slide-layer--exit-forward {
+  pointer-events: none;
+  animation: slideDissolveForward 420ms var(--ease-gentle) both;
+}
+
+.slide-layer--exit-backward {
+  pointer-events: none;
+  animation: slideDissolveBackward 420ms var(--ease-gentle) both;
+}
+
+/* Staggered element reveal inside a slide — tiny movement (8px), pure smoothness */
+@keyframes gentleReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 9px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes gentleFade {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes drawLine {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0.2;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes subtleFlowDash {
+  0% {
+    stroke-dashoffset: 36;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes openingHintFade {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0.62;
+  }
+}
+
+.reveal {
+  opacity: 0;
+  animation: gentleReveal 680ms var(--ease-cinematic) var(--delay, 180ms) forwards;
+  will-change: opacity, transform;
+}
+
+.reveal-fade {
+  opacity: 0;
+  animation: gentleFade 760ms var(--ease-cinematic) var(--delay, 180ms) forwards;
+}
+
+/* Sequential SVG path draw-in (requires pathLength="1") */
+.svg-draw-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: drawLine 1100ms var(--ease-cinematic) var(--delay, 260ms) forwards;
+}
+
+/* Whisper-subtle travelling flow pulse along architectural/solution connectors */
+.svg-flow-pulse {
+  stroke-dasharray: 4 32;
+  animation: subtleFlowDash 4.2s linear infinite;
+}
+
+.nav-hint-enter {
+  opacity: 0;
+  animation: openingHintFade 1000ms var(--ease-cinematic) 1100ms forwards;
+}
+
+/* Progressive Presenter Step Highlighting — Smooth, Restrained, Executive */
+.step-item {
+  cursor: pointer;
+  transition:
+    opacity 420ms var(--ease-cinematic),
+    transform 420ms var(--ease-cinematic),
+    background-color 420ms var(--ease-cinematic),
+    border-color 420ms var(--ease-cinematic),
+    box-shadow 420ms var(--ease-cinematic),
+    color 360ms var(--ease-cinematic);
+}
+
+.step-item[data-step-state='overview'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.step-item[data-step-state='active'] {
+  opacity: 1;
+  transform: translate3d(0, -2px, 0);
+}
+
+.step-item[data-step-state='visited'] {
+  opacity: 0.56;
+  transform: translate3d(0, 0, 0);
+}
+
+.step-item[data-step-state='upcoming'] {
+  opacity: 0.34;
+  transform: translate3d(0, 0, 0);
+}
+
+.step-item[data-step-state='visited']:hover,
+.step-item[data-step-state='upcoming']:hover {
+  opacity: 0.78;
+}
+
+/* Active surface treatments (teal highlight vs warm gold accent) */
+.step-surface[data-step-state='active'] {
+  background-color: rgba(20, 48, 52, 0.78) !important;
+  border-color: rgba(131, 201, 189, 0.58) !important;
+  box-shadow:
+    0 12px 32px rgba(5, 11, 13, 0.42),
+    0 0 0 1px rgba(131, 201, 189, 0.22),
+    inset 0 1px 0 rgba(131, 201, 189, 0.22);
+}
+
+.step-surface-warm[data-step-state='active'] {
+  background-color: rgba(34, 44, 40, 0.78) !important;
+  border-color: rgba(213, 183, 122, 0.58) !important;
+  box-shadow:
+    0 12px 32px rgba(5, 11, 13, 0.42),
+    0 0 0 1px rgba(213, 183, 122, 0.22),
+    inset 0 1px 0 rgba(213, 183, 122, 0.22);
+}
+
+/* Active text-line treatment for typographic slides (Opening / Closing / Impact) */
+.step-text-band {
+  position: relative;
+  border-radius: 0.38cqw;
+  padding: 0.9cqh 1.2cqw;
+  margin-left: -1.2cqw;
+  border-left: 2px solid transparent;
+}
+
+.step-text-band[data-step-state='active'] {
+  background-color: rgba(20, 43, 48, 0.48);
+  border-left-color: var(--accent-highlight);
+  box-shadow: 0 8px 26px rgba(5, 11, 13, 0.28);
+}
+
+.step-text-band--warm[data-step-state='active'] {
+  background-color: rgba(30, 40, 38, 0.48);
+  border-left-color: var(--accent-warm);
+}
+
+/* Respect reduced motion gracefully */
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal-fade,
+  .slide-layer--enter-forward,
+  .slide-layer--enter-backward,
+  .slide-layer--enter-initial,
+  .svg-draw-path {
+    animation-duration: 180ms !important;
+    animation-delay: 0ms !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .svg-flow-pulse {
+    animation: none !important;
+  }
+}
