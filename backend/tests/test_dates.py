@@ -23,10 +23,10 @@ def test_algerian_month_name():
     assert parse_date("15 جانفي 2026") == date(2026, 1, 15)
 
 
-def test_invalid_date():
+def test_invalid_february_date():
     assert parse_date("31/02/2026") is None
 
-def test_invalid_date():
+def test_invalid_february_date_2():
     assert parse_date("30/02/2026") is None
     
 def test_partial_date():
