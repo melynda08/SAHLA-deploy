@@ -117,6 +117,12 @@ la valide → QR → espace agent (code du dossier) → valider. Second dossier 
 - [x] `name_variant` + `checked_at_counter` affichés ; bouton « Retirer » un document ; nom de la pièce dans le verdict ;
   code du dossier en haut de la vue agent (ajoutés par Moncef pour la démo, à relire)
 - [x] Parcours testé sur le vrai backend
+- [x] Passe design « unslop » (méthode [unslop](https://github.com/heydamir/unslop) de Damir Sokolovsky, CC BY 4.0, ajoutée par Moncef, à relire) :
+  police Readex Pro (arabe + latin) et IBM Plex Mono pour le code du dossier ; graisses 400/500 ;
+  icônes en trait à la place des emoji ; statuts en pastille + texte ; espacements sur une grille de 4 px ;
+  un hero avec un exemple de dossier DGI (G8 conforme, « Fatma », carte expirée) ; code `SAH-…` affiché comme un ticket de guichet ;
+  `lang="ar-DZ"` en darija ; les boutons cachés (`hidden`) ne s'affichent plus.
+  **Linda / Henna : relire les nouveaux textes du hero et des services en arabe et en darija.**
 
 ## Personne 6 — documents de démo + pitch
 Listes officielles → Henna (relecture en cours). Slides → Anis (`presentation/`).
