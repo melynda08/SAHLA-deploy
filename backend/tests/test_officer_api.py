@@ -143,9 +143,11 @@ def test_officer_missing_list_is_localized_without_fake_translation(officer_api)
     assert response.status_code == 200
     result = response.json()
     assert result["items"][0]["label"]["ar"] == "شهادة الميلاد"
-    assert result["items"][1]["label"]["ar"] == ""
+    # No AI here (demo mode): the French text is kept in every language, never a fake translation.
+    assert result["items"][1]["label"]["ar"] == "Présenter l’original."
     assert result["note"]["fr"] == "Merci de compléter le dossier."
-    assert result["note"]["ar"] == ""
+    assert result["note"]["ar"] == "Merci de compléter le dossier."
+    assert result["note"]["darija"] == "Merci de compléter le dossier."
     with Session(engine) as session:
         record = session.get(CaseRecord, case["case_code"])
         assert record.status == "sent_back"

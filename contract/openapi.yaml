@@ -718,7 +718,12 @@ components:
         out_of_scope:
           type: boolean
           description: true when the catalog has no answer; the answer then suggests asking at the counter
-        audio_url: { type: [string, "null"], description: "Relative URL to GET /audio/{id}; null → use speechSynthesis" }
+        audio_url:
+          type: [string, "null"]
+          description: |
+            Path of GET /audio/{id}, relative to the API base URL: play API_BASE_URL + audio_url
+            (e.g. http://localhost:8000/api/v1 + /audio/a1b2c3). Do not resolve it with new URL(audio_url, base):
+            the leading "/" would drop /api/v1. null → use speechSynthesis.
         demo: { type: boolean, description: "true when the answer is pre-recorded (demo mode or /assistant/ask-demo). The UI shows a 'pre-recorded' badge." }
       examples:
         - transcript: "واش لازم باش ندير أوطو أونتروبرونور؟"
@@ -741,7 +746,7 @@ components:
       type: object
       required: [audio_url]
       properties:
-        audio_url: { type: [string, "null"] }
+        audio_url: { type: [string, "null"], description: "Same format as AssistantAnswer.audio_url" }
 
     CreateCaseRequest:
       type: object

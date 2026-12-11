@@ -1,4 +1,0 @@
-Translate the following French administrative note into Modern Standard Arabic and Algerian Darija.
-Preserve every number, date, and document name exactly. Do not add instructions.
-Document labels to preserve: {labels}
-Note: {note}

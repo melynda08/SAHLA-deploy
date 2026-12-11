@@ -7,13 +7,13 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, File, Header, UploadFile
+from fastapi import APIRouter, Depends, File, Header, Request, UploadFile
 from fastapi.responses import JSONResponse, Response
 from pydantic import ValidationError
 from sqlmodel import Session, select
 
-from app.ai.extract_document import extract_document
-from app.ai.gemini_client import GeminiInvalidResponse, GeminiTimeout, GeminiUnavailable
+from app import ai_runtime
+from app.ai.errors import AiModuleError
 from app.api.procedures import load_procedure
 from app.config import (
     CASE_TTL_HOURS,
@@ -47,6 +47,16 @@ from app.storage import (
 
 logger = logging.getLogger("sahla.api.cases")
 router = APIRouter(prefix="/cases", tags=["cases"])
+
+
+async def extract_document(*, files: list[Path], procedure: dict) -> dict:
+    """Default document reading: Imene's ExtractionProvider (app/ai/extract_document.py).
+
+    A provider set on app.state.extraction_provider (Imene's wiring and tests) takes precedence.
+    """
+    return await ai_runtime.extraction_provider().extract_document(
+        files=files, procedure=procedure
+    )
 
 
 def _error(
@@ -476,10 +486,33 @@ def _mark_analysis_failed(
     )
 
 
+_ANALYSIS_ERRORS = {
+    "ai_timeout": (
+        "ai_timeout",
+        "Le service d’analyse a dépassé le délai autorisé.",
+        "تجاوزت خدمة التحليل المهلة المحددة.",
+        504,
+    ),
+    "ai_invalid_response": (
+        "ai_invalid_response",
+        "La réponse du service d’analyse est invalide.",
+        "استجابة خدمة التحليل غير صالحة.",
+        502,
+    ),
+    "ai_unavailable": (
+        "ai_unavailable",
+        "Le service d’analyse est temporairement indisponible.",
+        "خدمة التحليل غير متاحة مؤقتاً.",
+        502,
+    ),
+}
+
+
 @router.post("/{case_code}/documents/{document_id}/analyze")
 async def analyze_document(
     case_code: str,
     document_id: str,
+    request: Request,
     x_case_token: str | None = Header(default=None),
     session: Session = Depends(get_session),
 ):
@@ -534,9 +567,9 @@ async def analyze_document(
             if cached is not None:
                 extraction = json.loads(cached.extraction_json)
             else:
-                raw_extraction = await extract_document(
-                    files=paths, procedure=procedure
-                )
+                provider = getattr(request.app.state, "extraction_provider", None)
+                extract = provider.extract_document if provider else extract_document
+                raw_extraction = await extract(files=paths, procedure=procedure)
                 extraction = _prepare_extraction(raw_extraction)
                 session.add(
                     ExtractionCacheRecord(
@@ -565,33 +598,15 @@ async def analyze_document(
             "الاستجابة المسجلة لهذه الوثيقة التجريبية غير صالحة.",
             502,
         )
-    except GeminiTimeout:
+    except TimeoutError:  # Imene's extraction: Gemini took more than 40 s
+        return _mark_analysis_failed(document, session, *_ANALYSIS_ERRORS["ai_timeout"])
+    except ValidationError:  # invalid JSON from the model, after one retry
         return _mark_analysis_failed(
-            document,
-            session,
-            "ai_timeout",
-            "Le service d’analyse a dépassé le délai autorisé.",
-            "تجاوزت خدمة التحليل المهلة المحددة.",
-            504,
+            document, session, *_ANALYSIS_ERRORS["ai_invalid_response"]
         )
-    except (GeminiInvalidResponse, ValidationError):
-        return _mark_analysis_failed(
-            document,
-            session,
-            "ai_invalid_response",
-            "La réponse du service d’analyse est invalide.",
-            "استجابة خدمة التحليل غير صالحة.",
-            502,
-        )
-    except GeminiUnavailable:
-        return _mark_analysis_failed(
-            document,
-            session,
-            "ai_unavailable",
-            "Le service d’analyse est temporairement indisponible.",
-            "خدمة التحليل غير متاحة مؤقتاً.",
-            502,
-        )
+    except AiModuleError as exc:  # Henna's Gemini client errors
+        key = exc.code if exc.code in _ANALYSIS_ERRORS else "ai_unavailable"
+        return _mark_analysis_failed(document, session, *_ANALYSIS_ERRORS[key])
     except Exception:
         logger.exception("Unexpected document-analysis failure for case %s", case_code)
         return _mark_analysis_failed(

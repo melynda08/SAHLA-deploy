@@ -80,9 +80,11 @@ def api(tmp_path, monkeypatch):
     )
 
     app.dependency_overrides[get_session] = override_session
+    app.state.extraction_provider = None  # tests may set a fake provider: never leak it
     client = TestClient(app)
     yield client, engine
     app.dependency_overrides.clear()
+    app.state.extraction_provider = None
     engine.dispose()
 
 
@@ -365,7 +367,7 @@ def test_invalid_extraction_response_is_rejected_not_scored(api, monkeypatch):
 
 
 def test_live_mode_without_gemini_returns_ai_unavailable(api, monkeypatch):
-    from app.ai.gemini_client import GeminiUnavailable
+    from app.ai.extraction_gemini import ExtractionUnavailableError
 
     client, _ = api
     monkeypatch.setattr(cases_api, "DEMO_MODE", False)
@@ -379,7 +381,7 @@ def test_live_mode_without_gemini_returns_ai_unavailable(api, monkeypatch):
     )
 
     async def no_gemini(*, files, procedure):
-        raise GeminiUnavailable("not configured")
+        raise ExtractionUnavailableError("not configured")
 
     monkeypatch.setattr(cases_api, "extract_document", no_gemini)
     response = client.post(

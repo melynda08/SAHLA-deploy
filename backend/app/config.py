@@ -6,10 +6,22 @@ from dotenv import load_dotenv
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 PROJECT_ROOT = BACKEND_DIR.parent
 load_dotenv(PROJECT_ROOT / ".env")
+
+# One place for the AI settings, shared by every module (Henna's app/ai, Imene's extraction):
+# - the team's .env uses GOOGLE_API_KEY while BACKEND.md says GEMINI_API_KEY: accept both;
+# - GEMINI_MODEL defaults to the model Henna measured (app/ai/settings.py).
+if not os.getenv("GEMINI_API_KEY", "").strip() and os.getenv("GOOGLE_API_KEY", "").strip():
+    os.environ["GEMINI_API_KEY"] = os.environ["GOOGLE_API_KEY"].strip()
+if not os.getenv("GEMINI_MODEL", "").strip():
+    from app.ai.settings import DEFAULT_MODEL
+
+    os.environ["GEMINI_MODEL"] = DEFAULT_MODEL
+
 DATA_DIR = BACKEND_DIR / "data"
 PROCEDURES_DIR = DATA_DIR / "procedures"
 DEMO_DOCUMENTS_DIR = DATA_DIR / "demo" / "documents"
 DEMO_RESPONSES_DIR = DATA_DIR / "demo" / "responses"
+DEMO_DIR = DATA_DIR / "demo"
 DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{BACKEND_DIR / 'sahla.db'}")
 _storage_setting = Path(os.getenv("STORAGE_DIR", "storage")).expanduser()
 STORAGE_DIR = (

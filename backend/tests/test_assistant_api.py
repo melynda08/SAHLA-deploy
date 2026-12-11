@@ -17,6 +17,7 @@ def assistant_client(tmp_path, monkeypatch):
     audio.mkdir()
     monkeypatch.setattr(assistant_api, "QUESTIONS_DIR", questions)
     monkeypatch.setattr(assistant_api, "RESPONSES_DIR", responses)
+    monkeypatch.setattr(assistant_api, "DEMO_DIR", tmp_path)  # recorded text answers
     monkeypatch.setattr(
         assistant_api,
         "recorded_audio_path",
@@ -32,6 +33,38 @@ def test_live_text_question_is_blocked_in_demo_mode(assistant_client, monkeypatc
     response = client.post("/api/v1/assistant/ask", json={"question": "واش لازم؟"})
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "demo_mode_live_unavailable"
+
+
+def test_recorded_text_question_is_replayed_in_demo_mode(assistant_client, tmp_path, monkeypatch):
+    """Henna's scripts/ai_record_demo.py records real answers to the demo text questions."""
+    client, *_ = assistant_client
+    monkeypatch.setattr(assistant_api, "DEMO_MODE", True)
+    (tmp_path / "responses").mkdir(exist_ok=True)
+    (tmp_path / "responses" / "assistant.json").write_text(
+        json.dumps(
+            {
+                "واش لازم": {
+                    "answer": {
+                        "transcript": None,
+                        "answer": "لازمك وثائق.",
+                        "answer_language": "darija",
+                        "procedure_id": "auto-entrepreneur-registration",
+                        "cited_requirement_ids": [],
+                        "out_of_scope": False,
+                        "audio_url": None,
+                    }
+                }
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    response = client.post(
+        "/api/v1/assistant/ask", json={"question": "واش لازم؟", "want_audio": False}
+    )
+    assert response.status_code == 200
+    assert response.json()["demo"] is True
+    assert response.json()["answer"] == "لازمك وثائق."
 
 
 def test_live_text_question_is_catalog_grounded_and_can_return_audio_url(
@@ -99,7 +132,8 @@ def test_demo_question_returns_recorded_answer_without_ai(assistant_client):
     assert response.status_code == 200
     assert response.json()["demo"] is True
     assert response.json()["transcript"] == "واش لازم؟"
-    assert response.json()["audio_url"] == f"/api/v1/audio/{question_id}"
+    # Relative to the API base URL, like every audio_url (contract).
+    assert response.json()["audio_url"] == f"/audio/{question_id}"
 
 
 def test_demo_question_rejects_path_traversal_and_unknown_id(assistant_client):
@@ -144,15 +178,44 @@ def test_voice_question_rejects_audio_over_60_seconds(assistant_client, monkeypa
     assert response.json()["error"]["code"] == "file_too_large"
 
 
-def test_voice_question_requires_ffprobe_when_live(assistant_client, monkeypatch):
+def test_voice_question_works_without_ffprobe(assistant_client, monkeypatch):
+    """No ffprobe on the demo laptop must not block every voice question (2 MB limit still applies)."""
     client, *_ = assistant_client
     monkeypatch.setattr(assistant_api, "DEMO_MODE", False)
     monkeypatch.setattr(assistant_api, "_audio_duration_seconds", lambda data: None)
+
+    async def fake_answer(**kwargs):
+        return {
+            "transcript": "واش لازم؟",
+            "answer": "لازمك وثائق.",
+            "answer_language": "darija",
+            "procedure_id": None,
+            "cited_requirement_ids": [],
+            "out_of_scope": True,
+            "audio_url": None,
+            "demo": False,
+        }
+
+    async def no_audio(*args):
+        return None
+
+    monkeypatch.setattr(assistant_api, "answer_audio", fake_answer)
+    monkeypatch.setattr(assistant_api, "synthesize", no_audio)
     response = client.post(
         "/api/v1/assistant/ask-audio",
         files={"audio": ("question.wav", b"audio", "audio/wav")},
     )
-    assert response.status_code == 502
+    assert response.status_code == 200
+    assert response.json()["transcript"] == "واش لازم؟"
+
+
+def test_live_question_without_api_key_is_refused_not_invented(assistant_client, monkeypatch):
+    client, *_ = assistant_client
+    monkeypatch.setattr(assistant_api, "DEMO_MODE", False)
+    monkeypatch.setattr(assistant_api.ai_runtime, "gemini_client", lambda: None)
+    response = client.post("/api/v1/assistant/ask", json={"question": "Question"})
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "demo_mode_live_unavailable"
 
 
 def test_tts_returns_null_when_optional_model_is_not_configured(

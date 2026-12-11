@@ -6,10 +6,13 @@ import uuid
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends
+from fastapi.concurrency import run_in_threadpool
 from sqlmodel import Session
 
-from app.ai.gemini_client import GeminiInvalidResponse, GeminiTimeout, GeminiUnavailable
-from app.ai.translate import translate_officer_note
+from app import ai_runtime
+from app.ai.catalog import all_labels
+from app.ai.errors import AiModuleError
+from app.ai.translate import translate_note
 from app.api.auth import get_current_officer
 from app.api.cases import _case_payload, _error, _load_procedure, _purge_expired_cases
 from app.database import get_session
@@ -18,6 +21,19 @@ from app.schemas.cases import MissingListRequest
 
 logger = logging.getLogger("sahla.api.officer")
 router = APIRouter(prefix="/officer/cases", tags=["officer"])
+
+
+async def translate_officer_note(note_fr: str, glossary: list[dict]) -> dict:
+    """Henna's translate_note (app/ai/translate.py): fr -> ar + darija. Numbers and document names
+    are checked in code; if a translation changes one, or the AI is unavailable (demo mode), that
+    language gets the French text: never an invented or empty translation."""
+    try:
+        return await run_in_threadpool(
+            translate_note, note_fr, ai_runtime.gemini_client(), glossary=glossary
+        )
+    except AiModuleError:
+        logger.warning("Officer note translation unavailable; keeping French")
+        return {"fr": note_fr, "ar": note_fr, "darija": note_fr}
 
 
 def _audit(
@@ -71,6 +87,7 @@ async def officer_send_missing_list(
         return _error(404, "not_found", "Procédure introuvable.", "الإجراء غير موجود.")
 
     requirements = {item["id"]: item for item in procedure.get("requirements", [])}
+    glossary = all_labels([procedure])  # document names must survive the translation
     missing_items = []
     for item in payload.items:
         if item.requirement_id:
@@ -83,14 +100,7 @@ async def officer_send_missing_list(
             requirement_id = item.requirement_id
         elif item.free_text_fr and item.free_text_fr.strip():
             requirement_id = None
-            french_label = item.free_text_fr.strip()
-            try:
-                label = await translate_officer_note(french_label, [])
-            except (GeminiInvalidResponse, GeminiTimeout, GeminiUnavailable):
-                logger.warning(
-                    "Officer free-text label translation unavailable; keeping French only"
-                )
-                label = {"fr": french_label, "ar": "", "darija": None}
+            label = await translate_officer_note(item.free_text_fr.strip(), glossary)
         else:
             return _error(
                 400,
@@ -102,13 +112,7 @@ async def officer_send_missing_list(
 
     note = None
     if payload.note_fr and payload.note_fr.strip():
-        try:
-            note = await translate_officer_note(
-                payload.note_fr.strip(), [item["label"]["fr"] for item in missing_items]
-            )
-        except (GeminiInvalidResponse, GeminiTimeout, GeminiUnavailable):
-            logger.warning("Officer note translation unavailable; keeping French only")
-            note = {"fr": payload.note_fr.strip(), "ar": "", "darija": None}
+        note = await translate_officer_note(payload.note_fr.strip(), glossary)
     created_at = datetime.now(UTC).isoformat().replace("+00:00", "Z")
     missing_list = {
         "items": missing_items,
