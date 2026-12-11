@@ -1,7 +1,7 @@
 """Record REAL Gemini answers for the demo. Run once before the pitch, with a real key in .env:
 
     cd backend
-    python -m scripts.demo_record --procedure-id auto-entrepreneur-registration
+    python -m scripts.demo_record --procedure-id anae-registration
 
 1. Demo documents  data/demo/documents/<id>/        -> Imene's scripts/demo_record_documents.py
                                                        -> data/demo/responses/<id>.json

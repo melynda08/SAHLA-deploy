@@ -1,4 +1,4 @@
-"""Tests never call the real Gemini API.
+"""Tests never call a real AI API (Gemini, Groq, ElevenLabs, Azure).
 
 app/config.py loads the project's .env (which holds a real key). python-dotenv never overrides a
 variable that is already set, so blanking the keys here, before any test imports the app, keeps
@@ -9,7 +9,14 @@ import os
 
 import pytest
 
-for _key in ("GEMINI_API_KEY", "GOOGLE_API_KEY"):
+for _key in (
+    "GEMINI_API_KEY",
+    "GOOGLE_API_KEY",
+    "GROQ_API_KEY",
+    "ELEVENLABS_API_KEY",
+    "AZURE_SPEECH_KEY",
+    "AZURE_SPEECH_REGION",
+):
     os.environ[_key] = ""
 
 

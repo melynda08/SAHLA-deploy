@@ -63,7 +63,7 @@ uvicorn app.main:app --reload     # http://localhost:8000/api/v1/health
 - [x] Questions texte et voix, traduction, voix de synthèse : c'est ta version qui est gardée
 - [ ] Enregistrer 1 ou 2 vraies questions vocales en darija dans `backend/data/demo/questions/<id>.webm`
 - [ ] Avec la vraie clé, lancer :
-  - `python -m scripts.demo_record --procedure-id auto-entrepreneur-registration` (questions vocales + documents) ;
+  - `python -m scripts.demo_record --procedure-id anae-registration` (questions vocales + documents) ;
   - `scripts/ai_record_demo.py` (questions texte).
 - [ ] Faire relire la darija des messages fixes (`app/ai/messages.py`, `app/rules/messages.py`)
 
