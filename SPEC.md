@@ -87,6 +87,12 @@ legal advice, any decision on eligibility.
 4. **Accessible by default.** Everything spoken is also written; everything written can be read aloud.
 5. **Data minimization.** ID numbers are never stored; document images are deleted after the case is closed
    (demo: after 24 h). The QR code contains only a random case token, never personal data.
+6. **Conditions are not documents.** An eligibility condition (age, nationality, eligible activity) is never
+   asked as an upload and never decided by SAHLA: it is shown as "checked at the counter"
+   (`checked_at_counter`), never blocking.
+7. **AI providers.** Gemini reads documents and voice questions. If their keys are set: typed questions and
+   officer-note translations go to Groq first (Gemini as backup), and answers are read aloud by Azure or
+   ElevenLabs. Only the question or answer text goes to Groq/Azure/ElevenLabs, never document images.
 
 ## 6. Users and roles
 

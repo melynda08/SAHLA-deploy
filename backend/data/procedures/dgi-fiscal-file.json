@@ -85,7 +85,7 @@
       "label": { "fr": "Copie de la carte nationale d’identité", "ar": "نسخة من بطاقة التعريف الوطنية", "darija": null },
       "required": true,
       "max_age_days": null,
-      "must_not_be_expired": false,
+      "must_not_be_expired": true,
       "required_fields": [],
       "notes": { "fr": "Visible dans la capture fournie; exigence actuelle à vérifier auprès de la DGI.", "ar": "مذكور في الصورة المرفقة؛ يجب التحقق من الشرط الحالي لدى المديرية.", "darija": null },
       "source": { "title": "DGI — Ouverture du dossier fiscal > Dossier administratif > Personnes physiques",

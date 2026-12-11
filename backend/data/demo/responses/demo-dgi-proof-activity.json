@@ -1,0 +1,26 @@
+{
+  "kind": "document_extraction",
+  "demo_document_id": "demo-dgi-proof-activity",
+  "procedure_id": "dgi-fiscal-file",
+  "model": "gemini-3.5-flash",
+  "prompt_version": "extract_document_v1",
+  "recorded_at": "2026-12-11T20:30:16+00:00",
+  "files": [
+    "carte-auto-entrepreneur.jpg"
+  ],
+  "file_sha256": [
+    "4c4187d181c81fffda2230ba93dc18bfe01f1a0f75bdcba5f5fb259ee060da3d"
+  ],
+  "extraction": {
+    "document_type": "proof_of_activity",
+    "readable": true,
+    "unreadable_reason": null,
+    "name_on_document_raw": "Fatima BENALI",
+    "issue_date_raw": null,
+    "expiry_date_raw": null,
+    "issuing_authority": "ANAE (specimen)",
+    "fields": [],
+    "handwritten": false,
+    "confidence": "high"
+  }
+}

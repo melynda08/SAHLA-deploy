@@ -9,6 +9,7 @@ import math
 import re
 import shutil
 import subprocess
+from functools import partial
 from pathlib import Path
 
 from fastapi import APIRouter, File, Form, UploadFile
@@ -124,7 +125,9 @@ def _live_client():
 
 
 # ---- thin async wrappers around Henna's functions (they block on the network: run in a thread)
-async def answer_text(*, question: str, language: str | None, procedure_id: str | None) -> dict:
+async def answer_text(
+    *, question: str, language: str | None, procedure_id: str | None
+) -> dict:
     answer = await run_in_threadpool(
         ai_assistant.ask_text,
         question,
@@ -137,7 +140,11 @@ async def answer_text(*, question: str, language: str | None, procedure_id: str 
 
 
 async def answer_audio(
-    *, audio_bytes: bytes, mime_type: str, language: str | None, procedure_id: str | None
+    *,
+    audio_bytes: bytes,
+    mime_type: str,
+    language: str | None,
+    procedure_id: str | None,
 ) -> dict:
     answer = await run_in_threadpool(
         ai_assistant.ask_audio,
@@ -152,9 +159,18 @@ async def answer_audio(
 
 
 async def synthesize(text: str, language: str) -> str | None:
-    """Contract audio_url ("/audio/<id>", relative to the API base URL) or None. Never raises."""
+    """Contract audio_url ("/audio/<id>", relative to the API base URL) or None. Never raises.
+    Voice order (Henna's tts.py): Azure, then ElevenLabs, then Gemini TTS, each only if its key is set."""
     return await run_in_threadpool(
-        ai_tts.synthesize, text, language, ai_runtime.gemini_client(), STORAGE_DIR
+        partial(
+            ai_tts.synthesize,
+            azure=ai_runtime.azure_speech(),
+            elevenlabs=ai_runtime.elevenlabs_speech(),
+        ),
+        text,
+        language,
+        ai_runtime.gemini_client(),
+        STORAGE_DIR,
     )
 
 
@@ -168,7 +184,9 @@ async def ask_text(payload: AskTextRequest):
         if DEMO_MODE:
             # Text questions recorded by Henna's scripts/ai_record_demo.py are replayed
             # (demo: true); any other question -> 409 demo_mode_live_unavailable.
-            answer = ai_assistant.recorded_answer(payload.question, DEMO_DIR).model_dump()
+            answer = ai_assistant.recorded_answer(
+                payload.question, DEMO_DIR
+            ).model_dump()
         else:
             answer = await answer_text(
                 question=payload.question,
@@ -323,4 +341,6 @@ def get_audio(audio_id: str):
         return _error(
             404, "not_found", "Fichier audio introuvable.", "ملف الصوت غير موجود."
         )
-    return FileResponse(path, media_type="audio/wav", filename=f"{audio_id}.wav")
+    return FileResponse(
+        path, media_type=ai_tts.media_type(path), filename=f"{audio_id}{path.suffix}"
+    )

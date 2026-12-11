@@ -1,0 +1,26 @@
+{
+  "kind": "document_extraction",
+  "demo_document_id": "demo-dgi-id-card-expired",
+  "procedure_id": "dgi-fiscal-file",
+  "model": "gemini-3.5-flash",
+  "prompt_version": "extract_document_v1",
+  "recorded_at": "2026-12-11T20:29:57+00:00",
+  "files": [
+    "carte-identite-expiree.jpg"
+  ],
+  "file_sha256": [
+    "6736bed27a653042464e5247524bed827d011dc4849e0b675bf48647d277658d"
+  ],
+  "extraction": {
+    "document_type": "national_identity_card",
+    "readable": true,
+    "unreadable_reason": null,
+    "name_on_document_raw": "BENALI Fatima",
+    "issue_date_raw": "05/06/2014",
+    "expiry_date_raw": "05/06/2024",
+    "issuing_authority": null,
+    "fields": [],
+    "handwritten": false,
+    "confidence": "high"
+  }
+}

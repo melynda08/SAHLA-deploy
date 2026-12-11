@@ -26,6 +26,17 @@ def _no_real_gemini_client():
 
     ai_runtime.ai_settings.cache_clear()
     ai_runtime.gemini_client.cache_clear()
-    if ai_runtime.gemini_client() is not None:
-        pytest.exit("A real Gemini client exists during tests: the API key leaked from .env.", 2)
+    ai_runtime.azure_speech.cache_clear()
+    ai_runtime.elevenlabs_speech.cache_clear()
+    if any(
+        make() is not None
+        for make in (
+            ai_runtime.gemini_client,
+            ai_runtime.azure_speech,
+            ai_runtime.elevenlabs_speech,
+        )
+    ):
+        pytest.exit(
+            "A real AI client exists during tests: an API key leaked from .env.", 2
+        )
     yield

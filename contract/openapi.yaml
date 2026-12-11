@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: SAHLA API
-  version: 1.0.1
+  version: 1.0.2
   description: |
     Contract between the SAHLA backend and frontend. This file is the source of truth.
     Any change goes through the process in contract/README.md.
@@ -782,7 +782,9 @@ components:
           oneOf:
             - $ref: "#/components/schemas/Verdict"
             - type: "null"
-          description: null until at least one document is analyzed
+          description: |
+            null until at least one document is analyzed. Exception (v1.0.2): a procedure with only eligibility
+            conditions (nothing to upload) has its verdict at creation.
         missing_list:
           oneOf:
             - $ref: "#/components/schemas/MissingList"
@@ -902,10 +904,15 @@ components:
         - low_confidence
         - duplicate_document
         - requirement_to_verify
+        - checked_at_counter
       description: |
         name_variant: the name on the document matches a case name only through a known spelling or
         transliteration variant (e.g. "Fatma" vs "Fatima"). name_mismatch: it does not match at all.
         Both give needs_human_check: never blocking, always shown to the officer.
+        checked_at_counter (v1.0.2): the requirement is an eligibility condition (age, nationality,
+        eligible activity...), not a document. No upload can satisfy it and SAHLA never decides
+        eligibility: the officer checks it at the counter. Result needs_human_check, never blocking,
+        document_ids empty.
 
     VerdictItem:
       type: object

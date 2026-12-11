@@ -12,7 +12,7 @@
       tryDemo: "Essayer les documents de démonstration", uploadLabel: "Choisir ou photographier des pages",
       uploadHint: "PDF, JPEG, PNG ou WEBP · maximum 10 Mo par fichier", upload: "Téléverser et analyser", selectingFiles: "fichier(s) sélectionné(s)",
       uploading: "Téléversement", analyzing: "Analyse en cours", done: "Analysé", failed: "Échec", rejected: "Refusé",
-      retry: "Réessayer l’analyse", emptyDocs: "Aucun document ajouté.", fileCountError: "Choisissez de 1 à 10 fichiers pour un document.",
+      retry: "Réessayer l’analyse", removeDocument: "Retirer", caseLabel: "Dossier", emptyDocs: "Aucun document ajouté.", fileCountError: "Choisissez de 1 à 10 fichiers pour un document.",
       fileSizeError: "Chaque fichier doit faire au maximum 10 Mo.", fileTypeError: "Format non pris en charge. Ajoutez un PDF, JPEG, PNG ou WEBP.",
       tooManyDocs: "Un dossier peut contenir au maximum 15 documents.", uploadError: "Le téléversement a échoué. Vos fichiers sont toujours sélectionnés : vous pouvez réessayer.",
       verdictTitle: "État du dossier", verdictEmpty: "Ajoutez un document pour commencer la vérification.",
@@ -42,6 +42,7 @@
       nameMismatch: "Le nom diffère entre les documents.", dateUnparseable: "Une date n’a pas pu être confirmée.",
       fieldMissing: "Un champ requis n’a pas été trouvé.", lowConfidence: "La lecture manque de confiance.",
       duplicateDocument: "Un document semble être en double.", requirementUnverified: "L’exigence elle-même reste à vérifier.",
+      nameVariant: "Le nom est écrit autrement (variante connue) : l’agent vérifiera.", checkedAtCounter: "Condition, pas un document : vérifiée au guichet.",
       field: "Champ", issueDate: "Date d’émission", expiryDate: "Date d’expiration", authority: "Autorité",
       confidence: "Confiance", readable: "Lisible", unreadable: "Illisible", yes: "Oui", no: "Non",
       imageCompressionError: "Impossible de compresser cette image. Essayez un autre fichier.",
@@ -72,7 +73,7 @@
       tryDemo: "تجربة وثائق تجريبية", uploadLabel: "اختر الصفحات أو التقط صورًا لها",
       uploadHint: "PDF أو JPEG أو PNG أو WEBP · الحد الأقصى 10 ميغابايت لكل ملف", upload: "رفع وتحليل",
       selectingFiles: "ملفات محددة", uploading: "جارٍ الرفع", analyzing: "جارٍ التحليل", done: "تم التحليل",
-      failed: "فشل", rejected: "مرفوض", retry: "إعادة التحليل", emptyDocs: "لم تتم إضافة وثائق.",
+      failed: "فشل", rejected: "مرفوض", retry: "إعادة التحليل", removeDocument: "إزالة", caseLabel: "الملف", emptyDocs: "لم تتم إضافة وثائق.",
       fileCountError: "اختر من ملف واحد إلى 10 ملفات للوثيقة نفسها.", fileSizeError: "يجب ألا يتجاوز حجم كل ملف 10 ميغابايت.",
       fileTypeError: "الصيغة غير مدعومة. أضف PDF أو JPEG أو PNG أو WEBP.",
       tooManyDocs: "يمكن أن يحتوي الملف على 15 وثيقة كحد أقصى.",
@@ -104,6 +105,7 @@
       nameMismatch: "الاسم مختلف بين الوثائق.", dateUnparseable: "تعذر تأكيد أحد التواريخ.",
       fieldMissing: "لم يتم العثور على حقل مطلوب.", lowConfidence: "درجة الثقة في القراءة منخفضة.",
       duplicateDocument: "قد تكون الوثيقة مكررة.", requirementUnverified: "المتطلب نفسه بحاجة إلى التحقق.",
+      nameVariant: "الاسم مكتوب بطريقة أخرى معروفة: سيتحقق منه الموظف.", checkedAtCounter: "شرط وليس وثيقة: يتحقق منه الموظف في الشباك.",
       field: "الحقل", issueDate: "تاريخ الإصدار", expiryDate: "تاريخ الانتهاء", authority: "الجهة",
       confidence: "الثقة", readable: "مقروء", unreadable: "غير مقروء", yes: "نعم", no: "لا",
       imageCompressionError: "تعذر ضغط هذه الصورة. جرّب ملفًا آخر.",
@@ -339,6 +341,27 @@
         retry.addEventListener("click", () => enqueueAnalysis(documentItem.id));
         actionGroup.append(retry);
       }
+      if (status !== "uploading" && status !== "analyzing") {
+        // Replace a document (e.g. an expired ID card): remove it, then add the new one. The verdict is recomputed.
+        const remove = newNode("button", "button button-secondary button-small", t("removeDocument"));
+        remove.type = "button";
+        remove.addEventListener("click", async () => {
+          remove.disabled = true;
+          try {
+            const record = ensureCase();
+            await sahla.request(
+              "/cases/" + encodeURIComponent(record.case_code) + "/documents/" + encodeURIComponent(documentItem.id),
+              { method: "DELETE" }
+            );
+            localDocumentStates.delete(documentItem.id);
+            await refreshCitizenCase();
+          } catch (error) {
+            remove.disabled = false;
+            showMessage("citizen-message", error.message || t("networkError"), "error");
+          }
+        });
+        actionGroup.append(remove);
+      }
       card.append(actionGroup);
       list.append(card);
     });
@@ -392,7 +415,10 @@
       const row = newNode("article", "verdict-item");
       const definition = verdictLabels[item.result] || ["•", "awaitingAnalysis"];
       const icon = newNode("span", "state-tag " + statusClass(item.result), definition[0] + " " + t(definition[1]));
-      const content = newNode("div", "verdict-message", localize(item.message) || t(definition[1]));
+      const content = newNode("div", "verdict-message");
+      const requirement = activeProcedure && (activeProcedure.requirements || []).find((entry) => entry.id === item.requirement_id);
+      if (requirement) content.append(newNode("strong", "verdict-requirement", localize(requirement.label) || requirement.document_type), document.createElement("br"));
+      content.append(document.createTextNode(localize(item.message) || t(definition[1])));
       row.append(icon, content);
       list.append(row);
     });
@@ -1091,7 +1117,8 @@
   function mapReason(reason) {
     const keys = {
       name_mismatch: "nameMismatch", date_unparseable: "dateUnparseable", required_field_missing: "fieldMissing",
-      low_confidence: "lowConfidence", duplicate_document: "duplicateDocument", requirement_to_verify: "requirementUnverified"
+      low_confidence: "lowConfidence", duplicate_document: "duplicateDocument", requirement_to_verify: "requirementUnverified",
+      name_variant: "nameVariant", checked_at_counter: "checkedAtCounter"
     };
     return t(keys[reason] || "reasonTitle");
   }
@@ -1100,6 +1127,11 @@
     if (!officerView) return;
     const caseItem = officerView.case;
     const procedure = officerView.procedure;
+    $("#officer-case-summary").textContent = [
+      t("caseLabel") + " " + caseItem.case_code,
+      caseItem.citizen_name_latin,
+      localize(procedure.title) || procedure.id
+    ].filter(Boolean).join(" · ");
     const requirementRoot = $("#officer-requirements");
     requirementRoot.replaceChildren();
     const verdictItems = new Map((caseItem.verdict && caseItem.verdict.items || []).map((item) => [item.requirement_id, item]));

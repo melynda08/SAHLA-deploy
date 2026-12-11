@@ -122,6 +122,32 @@ def test_create_case_returns_token_once_and_persists_hash(api):
         assert len(record.token_hash) == 64
 
 
+def test_conditions_only_procedure_has_a_verdict_at_creation(api, tmp_path):
+    client, _ = api
+    procedure = json.loads(
+        (tmp_path / "procedures" / "test-procedure.json").read_text(encoding="utf-8")
+    )
+    procedure["id"] = "conditions-only"
+    procedure["requirements"][0]["id"] = "req-age"
+    procedure["requirements"][0]["document_type"] = "eligibility_condition"
+    (tmp_path / "procedures" / "conditions-only.json").write_text(
+        json.dumps(procedure), encoding="utf-8"
+    )
+    response = client.post(
+        "/api/v1/cases",
+        json={
+            "procedure_id": "conditions-only",
+            "citizen_name_latin": "Fatima Benali",
+            "language": "fr",
+        },
+    )
+    assert response.status_code == 201
+    payload = response.json()
+    assert payload["status"] == "complete"
+    assert payload["verdict"]["can_issue_qr"] is True
+    assert payload["verdict"]["items"][0]["reasons"] == ["checked_at_counter"]
+
+
 def test_case_token_is_required_and_checked(api):
     client, _ = api
     payload = create_case(client)
@@ -398,7 +424,7 @@ def test_health_endpoint_matches_contract(api):
     assert response.status_code == 200
     assert response.json()["status"] == "ok"
     assert isinstance(response.json()["demo_mode"], bool)
-    assert response.json()["version"] == "1.0.1"
+    assert response.json()["version"] == "1.0.2"
 
 
 def test_case_routes_are_registered_in_api_schema(api):
@@ -462,6 +488,23 @@ def test_demo_document_can_be_listed_attached_and_analyzed_offline(api, monkeypa
     listed = client.get("/api/v1/demo/documents")
     assert listed.status_code == 200
     assert listed.json()[0]["id"] == "demo-birth-certificate-expired"
+    assert listed.json()[0]["label"]["fr"] == "demo-birth-certificate-expired"
+
+    (documents_api.DEMO_DOCUMENTS_DIR / "labels.json").write_text(
+        json.dumps(
+            {
+                "demo-birth-certificate-expired": {
+                    "fr": "Acte de naissance",
+                    "ar": "شهادة الميلاد",
+                    "darija": "شهادة الميلاد",
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    listed = client.get("/api/v1/demo/documents")
+    assert [item["id"] for item in listed.json()] == ["demo-birth-certificate-expired"]
+    assert listed.json()[0]["label"]["fr"] == "Acte de naissance"
 
     case = create_case(client)
     attached = client.post(

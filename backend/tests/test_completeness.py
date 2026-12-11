@@ -165,6 +165,34 @@ def test_to_verify_requirement_is_nonblocking():
     assert verdict["complete"] is True
 
 
+def test_eligibility_condition_is_checked_at_counter_and_never_blocks():
+    condition = {
+        **BASE_REQUIREMENT,
+        "id": "req-legal-working-age",
+        "document_type": "eligibility_condition",
+        "required": True,
+        "status": "verified",
+    }
+    verdict = compute_verdict([condition], [])
+    item = verdict["items"][0]
+    assert item["result"] == "needs_human_check"
+    assert item["reasons"] == ["checked_at_counter"]
+    assert item["document_ids"] == []
+    assert "guichet" in item["message"]["fr"]
+    assert verdict["complete"] is True
+    assert verdict["can_issue_qr"] is True
+
+
+def test_unverified_eligibility_condition_says_so():
+    condition = {
+        **BASE_REQUIREMENT,
+        "document_type": "eligibility_condition",
+        "status": "to_verify",
+    }
+    item = evaluate_requirement(condition, [])
+    assert item["reasons"] == ["checked_at_counter", "requirement_to_verify"]
+
+
 def test_pending_documents_prevent_qr():
     pending = {"id": "doc-pending", "status": "analyzing", "extraction": None}
     verdict = compute_verdict(
