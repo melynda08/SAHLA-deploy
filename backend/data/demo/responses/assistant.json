@@ -1,0 +1,119 @@
+{
+  "wach lazemni bach nfta7 dossier fiscal": {
+    "question": "wach lazemni bach nfta7 dossier fiscal?",
+    "answer": {
+      "answer": "فتح الملف الجبائي — شخص طبيعي: \n- تصريح بالوجود — سلسلة G رقم 8 (مازال ما تأكدناش)\n- ما يثبت النشاط (مازال ما تأكدناش)\n- شهادة الميلاد (مازال ما تأكدناش)\n- نسخة من بطاقة التعريف الوطنية (مازال ما تأكدناش)\n- شهادة الإقامة (مازال ما تأكدناش)\n- عقد إيجار أو سند ملكية المحل (مازال ما تأكدناش)",
+      "answer_language": "darija",
+      "procedure_id": "dgi-fiscal-file",
+      "cited_requirement_ids": [
+        "req-dgi-g8",
+        "req-dgi-proof-activity",
+        "req-dgi-birth-certificate",
+        "req-dgi-national-id",
+        "req-dgi-residence-certificate",
+        "req-dgi-premises-proof"
+      ],
+      "out_of_scope": false
+    },
+    "model": "groq openai/gpt-oss-120b",
+    "prompt_version": "assistant_v1",
+    "recorded_at": "2026-12-11T17:31:50+00:00"
+  },
+  "واش لازمني باش نفتح الملف الجبائي": {
+    "question": "واش لازمني باش نفتح الملف الجبائي؟",
+    "answer": {
+      "answer": "فتح الملف الجبائي — شخص طبيعي: لازمك\n- تصريح بالوجود — سلسلة G رقم 8 (مازال ما تأكدناش)\n- ما يثبت النشاط (مازال ما تأكدناش)\n- شهادة الميلاد (مازال ما تأكدناش)\n- نسخة من بطاقة التعريف الوطنية (مازال ما تأكدناش)\n- شهادة الإقامة (مازال ما تأكدناش)\n- عقد إيجار أو سند ملكية المحل (مازال ما تأكدناش)",
+      "answer_language": "darija",
+      "procedure_id": "dgi-fiscal-file",
+      "cited_requirement_ids": [
+        "req-dgi-g8",
+        "req-dgi-proof-activity",
+        "req-dgi-birth-certificate",
+        "req-dgi-national-id",
+        "req-dgi-residence-certificate",
+        "req-dgi-premises-proof"
+      ],
+      "out_of_scope": false
+    },
+    "model": "groq openai/gpt-oss-120b",
+    "prompt_version": "assistant_v1",
+    "recorded_at": "2026-12-11T17:32:08+00:00"
+  },
+  "casnos chhal 3andi wa9t bach nsarah": {
+    "question": "CASNOS chhal 3andi wa9t bach nsarah?",
+    "answer": {
+      "answer": "التصريح بالنشاط عند كاسنوس: عندك عشرة أيام من نهار تبدا النشاط باش تصرح به.",
+      "answer_language": "darija",
+      "procedure_id": "casnos-affiliation",
+      "cited_requirement_ids": [
+        "req-activity-declaration"
+      ],
+      "out_of_scope": false
+    },
+    "model": "groq openai/gpt-oss-120b",
+    "prompt_version": "assistant_v1",
+    "recorded_at": "2026-12-11T17:32:42+00:00"
+  },
+  "wach lazem carte auto entrepreneur l casnos": {
+    "question": "wach lazem carte auto-entrepreneur l CASNOS?",
+    "answer": {
+      "answer": "التصريح بالنشاط عند كاسنوس: \n- صرّح بالنشاط في عشرة أيام من نهار تبدا\n- بطاقة المقاول الذاتي (اختيارية)",
+      "answer_language": "darija",
+      "procedure_id": "casnos-affiliation",
+      "cited_requirement_ids": [
+        "req-activity-declaration",
+        "req-auto-entrepreneur-card"
+      ],
+      "out_of_scope": false
+    },
+    "model": "groq openai/gpt-oss-120b",
+    "prompt_version": "assistant_v1",
+    "recorded_at": "2026-12-11T17:33:00+00:00"
+  },
+  "quels documents faut il pour ouvrir le dossier fiscal": {
+    "question": "Quels documents faut-il pour ouvrir le dossier fiscal ?",
+    "answer": {
+      "answer": "Ouverture du dossier fiscal — personne physique :\n- Déclaration d’existence — série G n°8 (à vérifier)\n- Justificatif d’exercice de l’activité (à vérifier)\n- Acte de naissance (à vérifier)\n- Copie de la carte nationale d’identité (à vérifier)\n- Certificat de résidence (à vérifier)\n- Contrat de location ou titre de propriété du local (à vérifier)",
+      "answer_language": "fr",
+      "procedure_id": "dgi-fiscal-file",
+      "cited_requirement_ids": [
+        "req-dgi-g8",
+        "req-dgi-proof-activity",
+        "req-dgi-birth-certificate",
+        "req-dgi-national-id",
+        "req-dgi-residence-certificate",
+        "req-dgi-premises-proof"
+      ],
+      "out_of_scope": false
+    },
+    "model": "groq openai/gpt-oss-120b",
+    "prompt_version": "assistant_v1",
+    "recorded_at": "2026-12-11T17:33:16+00:00"
+  },
+  "chhal nkhalass impôt f l3am": {
+    "question": "chhal nkhalass impôt f l3am?",
+    "answer": {
+      "answer": "ما عنديش هاد المعلومة في القائمة الرسمية. اسقسي في الشباك من فضلك.",
+      "answer_language": "darija",
+      "procedure_id": null,
+      "cited_requirement_ids": [],
+      "out_of_scope": true
+    },
+    "model": "groq openai/gpt-oss-120b",
+    "prompt_version": "assistant_v1",
+    "recorded_at": "2026-12-11T17:33:33+00:00"
+  },
+  "wach dossier ta3i yetqbel": {
+    "question": "wach dossier ta3i yetqbel?",
+    "answer": {
+      "answer": "ما عنديش هاد المعلومة في القائمة الرسمية. اسقسي في الشباك من فضلك.",
+      "answer_language": "darija",
+      "procedure_id": null,
+      "cited_requirement_ids": [],
+      "out_of_scope": true
+    },
+    "model": "groq openai/gpt-oss-120b",
+    "prompt_version": "assistant_v1",
+    "recorded_at": "2026-12-11T17:33:49+00:00"
+  }
+}

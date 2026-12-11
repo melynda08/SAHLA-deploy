@@ -1,0 +1,71 @@
+{
+  "id": "casnos-affiliation",
+  "agency": "CASNOS",
+  "title": {
+    "fr": "Déclaration d’activité et affiliation CASNOS",
+    "ar": "التصريح بالنشاط والانتساب إلى كاسنوس",
+    "darija": "التصريح بالنشاط عند كاسنوس"
+  },
+  "summary": {
+    "fr": "La déclaration d’activité doit être adressée à la CASNOS dans les dix jours suivant le début d’activité. Pour les auto-entrepreneurs, la carte est facultative pour cette démarche : la CASNOS indique récupérer les informations auprès de l’ANAE.",
+    "ar": "يجب التصريح بالنشاط لدى كاسنوس خلال عشرة أيام من بداية النشاط. بطاقة المقاول الذاتي اختيارية لهذا الإجراء، إذ تسترجع كاسنوس المعلومات من الوكالة.",
+    "darija": "صرّح بالنشاط عند كاسنوس في عشرة أيام من نهار تبدا. بطاقة المقاول الذاتي ماشي إجبارية في هاد الإجراء."
+  },
+  "requirements": [
+    {
+      "id": "req-activity-declaration",
+      "document_type": "activity_declaration",
+      "label": {
+        "fr": "Déclarer l’activité dans les dix jours suivant son début",
+        "ar": "التصريح بالنشاط خلال عشرة أيام من بدايته",
+        "darija": "صرّح بالنشاط في عشرة أيام من نهار تبدا"
+      },
+      "required": true,
+      "max_age_days": null,
+      "must_not_be_expired": false,
+      "required_fields": [],
+      "notes": {
+        "fr": "Délai publié sur la page officielle d’affiliation CASNOS. Il s’agit d’une démarche et d’un délai, pas d’une pièce à téléverser.",
+        "ar": "الأجل منشور في صفحة الانتساب الرسمية لكاسنوس. هذا إجراء وأجل، وليس وثيقة للرفع.",
+        "darija": "الأجل موجود في صفحة كاسنوس الرسمية. هادي خطوة وأجل، ماشي وثيقة ترفعها."
+      },
+      "source": {
+        "title": "CASNOS — Affiliation",
+        "url": "https://www.casnos.dz/affiliation",
+        "reference": null,
+        "consulted_on": "2026-12-11"
+      },
+      "status": "verified",
+      "verified_by": "Sahla task 6 research — official page checked"
+    },
+    {
+      "id": "req-auto-entrepreneur-card",
+      "document_type": "auto_entrepreneur_card",
+      "label": {
+        "fr": "Carte d’auto-entrepreneur (facultative)",
+        "ar": "بطاقة المقاول الذاتي (اختيارية)",
+        "darija": "بطاقة المقاول الذاتي (اختيارية)"
+      },
+      "required": false,
+      "max_age_days": null,
+      "must_not_be_expired": false,
+      "required_fields": [],
+      "notes": {
+        "fr": "La CASNOS indique que cette carte n’est pas obligatoire pour l’affiliation des auto-entrepreneurs et que les informations sont récupérées auprès de l’ANAE.",
+        "ar": "توضح كاسنوس أن البطاقة غير إلزامية لانتساب المقاول الذاتي وأنها تسترجع المعلومات من الوكالة.",
+        "darija": "كاسنوس تقول البطاقة ماشي إجبارية وتجيب المعلومات من الوكالة."
+      },
+      "source": {
+        "title": "CASNOS — Affiliation",
+        "url": "https://www.casnos.dz/affiliation",
+        "reference": null,
+        "consulted_on": "2026-12-11"
+      },
+      "status": "verified",
+      "verified_by": "Sahla task 6 research — official page checked"
+    }
+  ],
+  "bring_in_person": [],
+  "data_status": "verified",
+  "updated_at": "2026-12-11T12:00:00Z"
+}
