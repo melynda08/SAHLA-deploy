@@ -1,0 +1,6 @@
+google-genai>=1.0
+pydantic>=2
+pytest
+fastapi
+uvicorn
+python-multipart

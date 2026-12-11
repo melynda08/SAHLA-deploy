@@ -1,0 +1,51 @@
+{
+  "id": "placeholder-procedure",
+  "agency": "other",
+  "title": {"fr": "Procédure fictive (test)", "ar": "إجراء وهمي (اختبار)", "darija": "إجراء وهمي (تجربة)"},
+  "summary": {
+    "fr": "FICTIF : sert uniquement à tester le code. Aucune exigence réelle.",
+    "ar": "وهمي: للاختبار فقط. لا يحتوي على أي شرط حقيقي.",
+    "darija": "وهمي: غير باش نجربو الكود. ما فيه حتى شرط حقيقي."
+  },
+  "requirements": [
+    {
+      "id": "req-doc-a",
+      "document_type": "doc_a",
+      "label": {"fr": "Document fictif A", "ar": "وثيقة وهمية أ", "darija": "وثيقة وهمية أ"},
+      "required": true,
+      "max_age_days": 90,
+      "must_not_be_expired": false,
+      "required_fields": ["full_name", "issue_date"],
+      "source": null,
+      "status": "to_verify",
+      "verified_by": null
+    },
+    {
+      "id": "req-doc-b",
+      "document_type": "doc_b",
+      "label": {"fr": "Document fictif B", "ar": "وثيقة وهمية ب", "darija": "وثيقة وهمية ب"},
+      "required": true,
+      "max_age_days": null,
+      "must_not_be_expired": true,
+      "required_fields": ["full_name", "expiry_date"],
+      "source": null,
+      "status": "to_verify",
+      "verified_by": null
+    },
+    {
+      "id": "req-doc-c",
+      "document_type": "doc_c",
+      "label": {"fr": "Document fictif C (optionnel)", "ar": "وثيقة وهمية ج (اختيارية)", "darija": "وثيقة وهمية ج (ماشي لازم)"},
+      "required": false,
+      "max_age_days": null,
+      "must_not_be_expired": false,
+      "required_fields": ["full_name"],
+      "source": null,
+      "status": "to_verify",
+      "verified_by": null
+    }
+  ],
+  "bring_in_person": [],
+  "data_status": "to_verify",
+  "updated_at": "2026-12-10T00:00:00Z"
+}
