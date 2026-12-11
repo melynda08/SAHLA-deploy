@@ -1,0 +1,5 @@
+Listen to the supplied voice question, transcribe it faithfully, and answer it using ONLY
+the supplied SAHLA procedure catalog. Do not infer legal requirements.
+If the catalog does not answer, set out_of_scope=true and recommend asking the relevant counter.
+Answer language: {language}. If no language hint was supplied, detect the spoken language and answer in that same language.
+Catalog JSON: {catalog}

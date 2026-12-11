@@ -34,3 +34,29 @@ class DocumentFileRecord(SQLModel, table=True):
     size_bytes: int
     pages: int | None = None
     storage_path: str
+    position: int = 0
+
+
+class ExtractionCacheRecord(SQLModel, table=True):
+    content_hash: str = Field(primary_key=True, index=True)
+    extraction_json: str
+    source_case_code: str = Field(index=True)
+    created_at: str
+    expires_at: str = Field(index=True)
+
+
+class OfficerRecord(SQLModel, table=True):
+    id: str = Field(primary_key=True)
+    email: str = Field(unique=True, index=True)
+    password_hash: str
+    name: str
+    office: str
+    created_at: str
+
+
+class AuditLogRecord(SQLModel, table=True):
+    id: str = Field(primary_key=True)
+    officer_id: str = Field(index=True)
+    case_code: str | None = Field(default=None, index=True)
+    action: str
+    created_at: str

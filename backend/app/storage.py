@@ -1,11 +1,21 @@
 import io
+import os
+import shutil
 import uuid
+import warnings
 from pathlib import Path
 
 from PIL import Image, UnidentifiedImageError
 from pypdf import PdfReader
 
 from app.config import MAX_FILE_BYTES, MAX_PDF_PAGES, STORAGE_DIR
+
+
+def safe_filename(filename: str) -> str:
+    """Keep a display filename without path separators or control characters."""
+    basename = filename.replace("\\", "/").split("/")[-1]
+    cleaned = "".join(character for character in basename if character.isprintable())
+    return cleaned.strip()[:255] or "upload"
 
 
 class InvalidUpload(ValueError):
@@ -44,31 +54,62 @@ def detect_and_validate(data: bytes) -> tuple[str, int | None]:
         raise InvalidUpload("unsupported_file", "Unsupported file type")
 
     try:
-        with Image.open(io.BytesIO(data)) as image:
-            image.verify()
-    except (UnidentifiedImageError, OSError, ValueError) as exc:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", Image.DecompressionBombWarning)
+            with Image.open(io.BytesIO(data)) as image:
+                image.verify()
+    except (
+        UnidentifiedImageError,
+        OSError,
+        ValueError,
+        Image.DecompressionBombError,
+        Image.DecompressionBombWarning,
+    ) as exc:
         raise InvalidUpload("corrupted_file", "Invalid image") from exc
     return expected, None
 
 
-def save_upload(case_code: str, document_id: str, filename: str, data: bytes) -> str:
-    safe_name = Path(filename).name or "upload"
+def save_upload(
+    case_code: str, document_id: str, data: bytes, content_type: str
+) -> str:
+    # Derive the stored extension from validated file content, never from the client filename.
+    suffix = {
+        "image/jpeg": ".jpg",
+        "image/png": ".png",
+        "image/webp": ".webp",
+        "application/pdf": ".pdf",
+    }.get(content_type, "")
     target_dir = STORAGE_DIR / case_code / document_id
-    target_dir.mkdir(parents=True, exist_ok=True)
-    target = target_dir / f"{uuid.uuid4().hex}_{safe_name}"
-    target.write_bytes(data)
+    target_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+    os.chmod(STORAGE_DIR, 0o700)
+    os.chmod(STORAGE_DIR / case_code, 0o700)
+    os.chmod(target_dir, 0o700)
+    target = target_dir / f"{uuid.uuid4().hex}{suffix}"
+    file_descriptor = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    try:
+        with os.fdopen(file_descriptor, "wb") as output:
+            output.write(data)
+    except Exception:
+        target.unlink(missing_ok=True)
+        raise
     return str(target)
 
 
 def delete_case_storage(case_code: str) -> None:
-    import shutil
-
     shutil.rmtree(STORAGE_DIR / case_code, ignore_errors=True)
 
 
 def delete_document_storage(paths: list[str]) -> None:
-    for path in paths:
+    parents: set[Path] = set()
+    for raw_path in paths:
+        path = Path(raw_path)
+        parents.add(path.parent)
         try:
-            Path(path).unlink(missing_ok=True)
+            path.unlink(missing_ok=True)
+        except OSError:
+            continue
+    for directory in sorted(parents, key=lambda item: len(item.parts), reverse=True):
+        try:
+            directory.rmdir()
         except OSError:
             pass

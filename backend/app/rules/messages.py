@@ -59,11 +59,6 @@ REASON_MESSAGES = {
         "ar": "درجة الثقة في القراءة الآلية منخفضة وتحتاج إلى التحقق.",
         "darija": "القراءة الآلية ما كانتش واثقة كفاية ولازم تتراجع.",
     },
-    "duplicate_document": {
-        "fr": "Plusieurs documents du même type ont été fournis ; un agent doit vérifier le doublon.",
-        "ar": "تم تقديم عدة وثائق من نفس النوع؛ يجب على الموظف التحقق من التكرار.",
-        "darija": "تقدمو عدة وثائق من نفس النوع، لازم الموظف يتأكد من التكرار.",
-    },
     "requirement_to_verify": {
         "fr": "La règle administrative associée n’a pas encore été vérifiée officiellement.",
         "ar": "الشرط الإداري المرتبط بهذه الوثيقة لم يتم التحقق منه رسمياً بعد.",
@@ -72,7 +67,9 @@ REASON_MESSAGES = {
 }
 
 
-def localized_message(result: str, reasons: list[str] | None = None) -> dict[str, str | None]:
+def localized_message(
+    result: str, reasons: list[str] | None = None
+) -> dict[str, str | None]:
     """Return contract LocalizedText with deterministic, reason-specific details."""
     if result not in BASE_MESSAGES:
         raise ValueError(f"Unsupported verdict result: {result}")

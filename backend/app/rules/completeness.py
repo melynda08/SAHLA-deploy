@@ -25,15 +25,23 @@ def _as_date(value: Any) -> date | None:
 def _field_values(extraction: dict[str, Any]) -> dict[str, str]:
     fields = extraction.get("fields") or []
     if isinstance(fields, dict):
-        return {str(key): str(value) for key, value in fields.items() if value is not None}
+        return {
+            str(key): str(value).strip()
+            for key, value in fields.items()
+            if value is not None
+        }
     return {
-        str(item.get("key")): str(item.get("value"))
+        str(item.get("key")): str(item.get("value")).strip()
         for item in fields
-        if isinstance(item, dict) and item.get("key") is not None and item.get("value") not in (None, "")
+        if isinstance(item, dict)
+        and item.get("key") is not None
+        and item.get("value") not in (None, "")
     }
 
 
-def _verdict_item(requirement_id: str, result: str, reasons: list[str], document_ids: list[str]) -> dict[str, Any]:
+def _verdict_item(
+    requirement_id: str, result: str, reasons: list[str], document_ids: list[str]
+) -> dict[str, Any]:
     return {
         "requirement_id": requirement_id,
         "result": result,
@@ -56,7 +64,8 @@ def evaluate_requirement(
     matching = [
         doc
         for doc in documents
-        if (doc.get("extraction") or {}).get("document_type") == requirement.get("document_type")
+        if (doc.get("extraction") or {}).get("document_type")
+        == requirement.get("document_type")
     ]
     if not matching:
         result = "missing" if requirement.get("required", True) else "ok"
@@ -73,8 +82,6 @@ def evaluate_requirement(
         )
 
     reasons: list[str] = []
-    if len(analyzed) > 1:
-        reasons.append("duplicate_document")
     document_ids = [str(doc["id"]) for doc in analyzed if doc.get("id")]
     primary_result = "ok"
 
@@ -85,9 +92,14 @@ def evaluate_requirement(
             break
 
         fields = _field_values(extraction)
-        fields.setdefault("issue_date", extraction.get("issue_date_raw") or "")
-        fields.setdefault("expiry_date", extraction.get("expiry_date_raw") or "")
-        fields.setdefault("full_name", extraction.get("name_on_document_raw") or "")
+        raw_fallbacks = {
+            "issue_date": extraction.get("issue_date_raw"),
+            "expiry_date": extraction.get("expiry_date_raw"),
+            "full_name": extraction.get("name_on_document_raw"),
+        }
+        for key, value in raw_fallbacks.items():
+            if not fields.get(key) and value:
+                fields[key] = str(value).strip()
         required_fields = requirement.get("required_fields") or []
         if any(not fields.get(key) for key in required_fields):
             reasons.append("required_field_missing")
@@ -109,7 +121,9 @@ def evaluate_requirement(
                 issue = parse_issue_date(extraction["issue_date_raw"], today=today)
             elif issue is not None and issue > (today or date.today()):
                 issue = None
-            if issue is not None and ((today or date.today()) - issue).days > int(max_age_days):
+            if issue is not None and ((today or date.today()) - issue).days > int(
+                max_age_days
+            ):
                 primary_result = "too_old"
                 break
             if issue is None:
@@ -144,7 +158,9 @@ def compute_verdict(
     computed_at: str | None = None,
 ) -> dict[str, Any]:
     """Compute all requirement verdicts and the QR eligibility flag."""
-    pending_documents = sum(1 for doc in documents if doc.get("status") in PENDING_STATUSES)
+    pending_documents = sum(
+        1 for doc in documents if doc.get("status") in PENDING_STATUSES
+    )
     items = [
         evaluate_requirement(
             requirement,
@@ -155,17 +171,20 @@ def compute_verdict(
         )
         for requirement in requirements
     ]
+    required_by_id = {
+        str(requirement["id"]): requirement.get("required", True)
+        for requirement in requirements
+    }
     complete = pending_documents == 0 and all(
-        not (
-            item["result"] in BLOCKING_RESULTS
-            and next(req for req in requirements if req["id"] == item["requirement_id"]).get("required", True)
-        )
+        item["result"] not in BLOCKING_RESULTS
+        or not required_by_id[item["requirement_id"]]
         for item in items
     )
     return {
         "complete": complete,
         "can_issue_qr": complete,
         "items": items,
-        "computed_at": computed_at or datetime.now(UTC).isoformat().replace("+00:00", "Z"),
+        "computed_at": computed_at
+        or datetime.now(UTC).isoformat().replace("+00:00", "Z"),
         "pending_documents": pending_documents,
     }

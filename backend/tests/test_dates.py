@@ -1,6 +1,7 @@
 from datetime import date
 
 import pytest
+
 from app.rules.dates import parse_date, parse_issue_date
 
 
@@ -18,11 +19,8 @@ from app.rules.dates import parse_date, parse_issue_date
         ("15 février 2026", date(2026, 2, 15)),
         ("15 août 2026", date(2026, 8, 15)),
         ("le 15 mars 2025", date(2025, 3, 15)),
-        ("15 fervrier 2026", date(2026, 2, 15)),
         ("le 15 janvier 2025", date(2025, 1, 15)),
         ("1er janvier 2025", date(2025, 1, 1)),
-        ("le 15 janvuer 2025", date(2025, 1, 15)),
-        ("15 javier 2025", date(2025, 1, 15)),
         ("15 aout 2026", date(2026, 8, 15)),
         ("15 اوت 2026", date(2026, 8, 15)),
         ("15 أوت 2026", date(2026, 8, 15)),
@@ -49,6 +47,9 @@ def test_supported_date_formats(raw, expected):
         "2026-03-15",
         "1er janvier",
         "15 janvier 2026 extra",
+        "15 janvuer 2025",
+        "15 javier 2025",
+        "15 fervrier 2026",
     ],
 )
 def test_invalid_or_ambiguous_dates_return_none(raw):
@@ -65,4 +66,6 @@ def test_future_issue_date_is_rejected():
 
 
 def test_today_issue_date_is_valid():
-    assert parse_issue_date("11/12/2026", today=date(2026, 12, 11)) == date(2026, 12, 11)
+    assert parse_issue_date("11/12/2026", today=date(2026, 12, 11)) == date(
+        2026, 12, 11
+    )

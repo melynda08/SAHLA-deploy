@@ -5,7 +5,9 @@ from datetime import date
 
 def normalize_digits(value: str) -> str:
     """Convert Arabic-Indic and Persian digits to Western digits."""
-    return value.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789"))
+    return value.translate(
+        str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
+    )
 
 
 def _fold_text(value: str) -> str:
@@ -16,11 +18,8 @@ def _fold_text(value: str) -> str:
 # Common Algerian/French forms, accent-free spellings, and frequent OCR typos.
 MONTHS = {
     "janvier": 1,
-    "javier": 1,
-    "janvuer": 1,
     "janv": 1,
     "fevrier": 2,
-    "fervrier": 2,
     "fevr": 2,
     "mars": 3,
     "avril": 4,
@@ -56,7 +55,9 @@ MONTHS = {
     "ديسمبر": 12,
 }
 _MONTH_PATTERN = re.compile(
-    r"(?<![\w])(" + "|".join(sorted(map(re.escape, MONTHS), key=len, reverse=True)) + r")(?![\w])",
+    r"(?<![\w])("
+    + "|".join(sorted(map(re.escape, MONTHS), key=len, reverse=True))
+    + r")(?![\w])",
     flags=re.IGNORECASE,
 )
 

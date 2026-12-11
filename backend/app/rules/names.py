@@ -26,7 +26,9 @@ def _canonicalize_known_variants(value: str) -> str:
         canonical = normalize_name(group[0])
         for variant in sorted(group[1:], key=len, reverse=True):
             alias = normalize_name(variant)
-            normalized = re.sub(rf"(?<!\w){re.escape(alias)}(?!\w)", canonical, normalized)
+            normalized = re.sub(
+                rf"(?<!\w){re.escape(alias)}(?!\w)", canonical, normalized
+            )
     return normalized
 
 
@@ -37,13 +39,20 @@ def compare_names(
 ) -> str | None:
     """Return None for exact normalized match, otherwise a contract reason code."""
     document = normalize_name(document_name)
-    candidates = [normalize_name(name) for name in (citizen_name_latin, citizen_name_arabic) if normalize_name(name)]
+    candidates = [
+        normalize_name(name)
+        for name in (citizen_name_latin, citizen_name_arabic)
+        if normalize_name(name)
+    ]
     if not document or not candidates:
         return None
     document_tokens = frozenset(document.split())
     if any(document_tokens == frozenset(candidate.split()) for candidate in candidates):
         return None
     canonical_tokens = frozenset(_canonicalize_known_variants(document).split())
-    if any(canonical_tokens == frozenset(_canonicalize_known_variants(candidate).split()) for candidate in candidates):
+    if any(
+        canonical_tokens == frozenset(_canonicalize_known_variants(candidate).split())
+        for candidate in candidates
+    ):
         return "name_variant"
     return "name_mismatch"

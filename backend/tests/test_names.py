@@ -1,4 +1,5 @@
 import pytest
+
 from app.rules.names import compare_names, normalize_name
 
 
@@ -24,7 +25,10 @@ def test_exact_normalized_name_has_no_reason():
 
 
 def test_different_names_are_mismatch():
-    assert compare_names("Fatima Benali", citizen_name_latin="Amina Kaci") == "name_mismatch"
+    assert (
+        compare_names("Fatima Benali", citizen_name_latin="Amina Kaci")
+        == "name_mismatch"
+    )
 
 
 def test_missing_names_do_not_create_false_mismatch():
@@ -36,4 +40,7 @@ def test_name_token_order_is_ignored():
 
 
 def test_variant_tokens_are_flagged_when_order_changes():
-    assert compare_names("Benali Fatma", citizen_name_latin="Fatima Ben Ali") == "name_variant"
+    assert (
+        compare_names("Benali Fatma", citizen_name_latin="Fatima Ben Ali")
+        == "name_variant"
+    )

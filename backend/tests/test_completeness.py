@@ -1,6 +1,7 @@
 from datetime import date
 
 import pytest
+
 from app.rules.completeness import compute_verdict, evaluate_requirement
 
 BASE_REQUIREMENT = {
@@ -103,21 +104,27 @@ def test_missing_required_field_needs_human_check():
 def test_expired_document_blocks_case():
     requirement = {**BASE_REQUIREMENT, "must_not_be_expired": True}
     extraction = make_extraction(expiry_date_iso="2026-12-10")
-    item = evaluate_requirement(requirement, [make_document(extraction)], today=date(2026, 12, 11))
+    item = evaluate_requirement(
+        requirement, [make_document(extraction)], today=date(2026, 12, 11)
+    )
     assert item["result"] == "expired"
 
 
 def test_expiry_today_is_valid():
     requirement = {**BASE_REQUIREMENT, "must_not_be_expired": True}
     extraction = make_extraction(expiry_date_iso="2026-12-11")
-    item = evaluate_requirement(requirement, [make_document(extraction)], today=date(2026, 12, 11))
+    item = evaluate_requirement(
+        requirement, [make_document(extraction)], today=date(2026, 12, 11)
+    )
     assert item["result"] == "ok"
 
 
 def test_unparseable_required_expiry_needs_human_check():
     requirement = {**BASE_REQUIREMENT, "must_not_be_expired": True}
     extraction = make_extraction(expiry_date_raw="date illisible", expiry_date_iso=None)
-    item = evaluate_requirement(requirement, [make_document(extraction)], today=date(2026, 12, 11))
+    item = evaluate_requirement(
+        requirement, [make_document(extraction)], today=date(2026, 12, 11)
+    )
     assert item["result"] == "needs_human_check"
     assert "date_unparseable" in item["reasons"]
 
@@ -125,21 +132,27 @@ def test_unparseable_required_expiry_needs_human_check():
 def test_too_old_document_blocks_case():
     requirement = {**BASE_REQUIREMENT, "max_age_days": 90}
     extraction = make_extraction(issue_date_iso="2026-08-01")
-    item = evaluate_requirement(requirement, [make_document(extraction)], today=date(2026, 12, 11))
+    item = evaluate_requirement(
+        requirement, [make_document(extraction)], today=date(2026, 12, 11)
+    )
     assert item["result"] == "too_old"
 
 
 def test_exact_max_age_boundary_is_valid():
     requirement = {**BASE_REQUIREMENT, "max_age_days": 90}
     extraction = make_extraction(issue_date_iso="2026-09-12")
-    item = evaluate_requirement(requirement, [make_document(extraction)], today=date(2026, 12, 11))
+    item = evaluate_requirement(
+        requirement, [make_document(extraction)], today=date(2026, 12, 11)
+    )
     assert item["result"] == "ok"
 
 
 def test_future_issue_date_needs_human_check():
     requirement = {**BASE_REQUIREMENT, "max_age_days": 90}
     extraction = make_extraction(issue_date_iso=None, issue_date_raw="12/12/2026")
-    item = evaluate_requirement(requirement, [make_document(extraction)], today=date(2026, 12, 11))
+    item = evaluate_requirement(
+        requirement, [make_document(extraction)], today=date(2026, 12, 11)
+    )
     assert item["result"] == "needs_human_check"
     assert "date_unparseable" in item["reasons"]
 
@@ -154,7 +167,9 @@ def test_to_verify_requirement_is_nonblocking():
 
 def test_pending_documents_prevent_qr():
     pending = {"id": "doc-pending", "status": "analyzing", "extraction": None}
-    verdict = compute_verdict([BASE_REQUIREMENT], [make_document(make_extraction()), pending])
+    verdict = compute_verdict(
+        [BASE_REQUIREMENT], [make_document(make_extraction()), pending]
+    )
     assert verdict["pending_documents"] == 1
     assert verdict["complete"] is False
     assert verdict["can_issue_qr"] is False
@@ -165,22 +180,6 @@ def test_localized_message_has_required_languages():
     assert item["message"]["fr"]
     assert item["message"]["ar"]
     assert item["message"]["darija"]
-
-
-def test_duplicate_documents_need_human_check_but_do_not_block():
-    documents = [
-        make_document(make_extraction(), document_id="doc-1"),
-        make_document(make_extraction(), document_id="doc-2"),
-    ]
-    verdict = compute_verdict(
-        [BASE_REQUIREMENT],
-        documents,
-        citizen_name_latin="Fatima Ben Ali",
-        today=date(2026, 12, 11),
-    )
-    assert verdict["items"][0]["result"] == "needs_human_check"
-    assert "duplicate_document" in verdict["items"][0]["reasons"]
-    assert verdict["complete"] is True
 
 
 @pytest.mark.parametrize(
