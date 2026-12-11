@@ -4,13 +4,12 @@ Mis à jour le vendredi 11/12 par Moncef. Rôles du PDF `SAHLA_Team_Tasks`, éta
 
 ## Où on en est
 
-- Le backend est complet sur la branche `integration`. Il contient :
-  - les routes et les règles d'Anis ;
-  - l'IA de l'assistant d'Henna ;
-  - la lecture de documents d'Imene.
+- La branche `integration-2` (PR vers `main`) contient :
+  - le backend : routes et règles d'Anis, IA d'Henna (avec ses vraies procédures ANAE/CASNOS/DGI), lecture de documents d'Imene ;
+  - le front de Linda dans **`frontend/`** (HTML/JS, dernière version) ;
+  - la présentation d'Anis dans **`presentation/`**.
 
-  **Les 186 tests passent.** Une fois fusionnée, la branche `integration` devient `main`.
-- Le front est sur la branche `frontend` (HTML/JS). Il n'est pas encore fusionné.
+  **Les 240 tests passent.**
 - Le contrat est en **v1.0.1** (`contract/openapi.yaml`).
 
 ## Qui touche à quoi
@@ -23,8 +22,10 @@ Chacun ne modifie que ses fichiers. On ne code plus deux fois la même chose.
 | `backend/app/ai/` : assistant, traduction, voix, client Gemini | **Henna** (P2) |
 | `backend/app/ai/extract_document.py`, `extraction_gemini.py` | **Imene** (P3) |
 | `backend/app/rules/` + écrans de l'agent | **Anis** (P4) |
-| Front : écrans du citoyen + borne | **Linda** (P5) |
-| `backend/data/procedures/`, `backend/data/demo/documents/`, slides | **P6 : personne pour l'instant** |
+| `frontend/` : écrans du citoyen + borne | **Linda** (P5) |
+| `presentation/` : slides du pitch | **Anis** |
+| `backend/data/procedures/` | **Henna** |
+| `backend/data/demo/documents/` | **P6 : personne pour l'instant** |
 
 Pour changer un fichier qui n'est pas à toi, demande à son propriétaire.
 
@@ -33,7 +34,7 @@ Pour changer un fichier qui n'est pas à toi, demande à son propriétaire.
 1. **Personne ne pousse sur `main`.** Une branche par personne, puis une Pull Request, et Moncef fusionne.
 2. Avant de coder : `git checkout main && git pull`, puis `git checkout -b <ta-branche>`.
 3. **Python 3.12.**
-4. Les tests n'appellent jamais Gemini : `backend/tests/conftest.py` masque la clé.
+4. Les tests n'appellent jamais d'IA : `backend/tests/conftest.py` masque les clés (Gemini, Groq, ElevenLabs, Azure).
 
 ## Lancer le backend
 
@@ -41,7 +42,7 @@ Pour changer un fichier qui n'est pas à toi, demande à son propriétaire.
 cd backend
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
-python -m pytest                  # 186 tests
+python -m pytest                  # 240 tests
 uvicorn app.main:app --reload     # http://localhost:8000/api/v1/health
 ```
 
@@ -54,8 +55,9 @@ uvicorn app.main:app --reload     # http://localhost:8000/api/v1/health
 ---
 
 ## Moncef — Personne 1 (backend + contrat)
-- [x] Intégration Anis + Henna + Imene (branche `integration`)
-- [ ] Fusionner la PR `integration` dans `main`
+- [x] Intégration Anis + Henna + Imene (branche `integration`, fusionnée)
+- [x] Intégration 2 : nouvelle IA d'Henna + front de Linda + présentation d'Anis (branche `integration-2`)
+- [ ] Fusionner la PR `integration-2` dans `main`
 - [ ] Lancer `schemathesis` sur les routes P0 et cocher le tableau de `contract/README.md`
 - [ ] Brancher le front sur le vrai backend et tester tout le parcours de la démo
 
@@ -82,22 +84,24 @@ uvicorn app.main:app --reload     # http://localhost:8000/api/v1/health
   - valider, ou envoyer la liste de ce qui manque.
 
 ## Linda — Personne 5 (écrans du citoyen + borne)
-- [ ] Confirmer que la branche `frontend` (compte `casicamillia-sys`) est bien ton travail
-- [ ] Corriger le son, `workflows.js` ligne 914 : `new URL(sahla.apiBase + response.audio_url)`
-  (sinon le `/` du début fait perdre `/api/v1`)
-- [ ] Écran Ask : gros boutons « questions de démo » + badge « pré-enregistré »
+- [x] Son corrigé (`new URL(sahla.apiBase + response.audio_url)`)
+- [x] Écran Ask : questions de démo
+- [x] Front rangé dans `frontend/` sur `main` (HTML/JS, pas Next.js)
+- ⚠️ **Désormais, travaille dans `frontend/` à partir de `main`** (`git checkout main && git pull`, puis une branche).
+  Plus d'upload à la racine : ça ramenait un ancien `SPEC.md`.
+- [ ] Question vocale : bouton micro (`MediaRecorder`) → `POST /assistant/ask-audio`
+- [ ] Afficher `name_variant` (« le nom est écrit différemment, l'agent vérifiera »)
 - [ ] Tester le parcours sur le vrai backend : question → dossier → documents de démo → verdict → QR
-- [ ] À décider avec Moncef : on garde le HTML/JS au lieu de Next.js, et on range le front dans `frontend/`
 
-## Personne 6 — listes officielles + documents de démo + pitch : ⚠️ PERSONNE
+## Personne 6 — documents de démo : ⚠️ PERSONNE
+Listes officielles → Henna (faites, en cours de relecture). Slides → Anis (`presentation/`).
 - [ ] **Documents de démo**, à faire en premier :
   - citoyenne fictive « Fatima Benali », filigrane « SPECIMEN — DEMO » ;
   - un document expiré, un document avec le nom écrit « Fatma » ;
   - à ranger dans `backend/data/demo/documents/<id>/`.
-- [ ] **Listes officielles** ANAE/DGI/CASNOS, avec leurs sources, dans `backend/data/procedures/*.json`. Jamais de mémoire : ce qui n'est pas vérifié reste `to_verify`.
-- [ ] **Slides + 2 répétitions du pitch** ce soir
+- [ ] **2 répétitions du pitch** ce soir
 
-Proposition : documents de démo → Imene, listes officielles → Henna, pitch → Moncef.
+Proposition : documents de démo → Imene.
 
 ## Planning
 
