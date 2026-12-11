@@ -5,13 +5,15 @@
     .venv/bin/python scripts/ai_record_demo.py            # reads data/demo/questions.txt, one question per line
 
 Writes data/demo/responses/assistant.json. Each entry keeps the model name and the date, so the
-recording is honest: these are real Gemini answers, replayed with demo=true and the demo banner on.
+recording is honest: these are real AI answers (the model that answered is saved), replayed with demo=true
+and the demo banner on.
 Re-run it after the official procedure JSON files change.
 """
 from __future__ import annotations
 
 import json
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -23,6 +25,9 @@ from app.ai.settings import load_dotenv  # noqa: E402
 load_dotenv(BACKEND / ".env")
 from app.ai import AiSettings, ask_text, load_catalog, make_client  # noqa: E402
 from app.ai.assistant import PROMPT_VERSION, normalize_question  # noqa: E402
+
+
+PAUSE_S = 20
 
 
 def main() -> int:
@@ -41,12 +46,14 @@ def main() -> int:
     out_path = settings.demo_dir / "responses" / "assistant.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     recorded = json.loads(out_path.read_text(encoding="utf-8")) if out_path.exists() else {}
-    for q in questions:
+    for i, q in enumerate(questions):
+        if i:
+            time.sleep(PAUSE_S)  # stay under Groq's per-minute limit so the best model answers every question
         answer = ask_text(q, catalog, client)
         recorded[normalize_question(q)] = {
             "question": q,
             "answer": answer.model_dump(exclude={"audio_url", "demo", "transcript"}),
-            "model": settings.model,
+            "model": client.last_model,  # the model that really answered (Groq or a Gemini model)
             "prompt_version": PROMPT_VERSION,
             "recorded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         }

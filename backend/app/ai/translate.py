@@ -38,7 +38,8 @@ def translate_note(note_fr: str, client: GeminiClient | None, *, glossary: list[
     if client is None:
         return {"fr": note_fr, "ar": note_fr, "darija": note_fr}
 
-    used = [g for g in glossary if g.get("fr") and g["fr"].casefold() in note_fr.casefold()]
+    note_key = _latin_key(note_fr)
+    used = [g for g in glossary if g.get("fr") and _latin_key(g["fr"]) in note_key]
     prompt = (
         "GLOSSARY:\n"
         + json.dumps([{"fr": g["fr"], "ar": g["ar"], "darija": g.get("darija") or g["ar"]} for g in used], ensure_ascii=False)
@@ -55,10 +56,17 @@ def translate_note(note_fr: str, client: GeminiClient | None, *, glossary: list[
 
     result = {"fr": note_fr}
     for lang in ("ar", "darija"):
-        text = getattr(out, lang).strip()
+        text = re.sub(r"(^|\s)لل\s+(?=[\u0621-\u064A])", r"\1لل", getattr(out, lang).strip())  # "لل شباك" -> "للشباك"
         names = [g.get(lang) or g["ar"] for g in used]
         result[lang] = text if text and keeps_facts(note_fr, text, names) else note_fr
     return result
+
+
+def _latin_key(text: str) -> str:
+    """French text for matching: lower case, ’ -> ', dashes and punctuation ignored, spaces collapsed, and a
+    parenthesis note dropped ("Carte (facultative)" matches "carte")."""
+    text = re.sub(r"\([^)]*\)", " ", text.casefold().replace("’", "'"))
+    return " ".join(re.findall(r"[\w']+", text))
 
 
 def digits(text: str) -> Counter:

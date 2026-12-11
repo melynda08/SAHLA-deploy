@@ -1,0 +1,123 @@
+{
+  "id": "dgi-fiscal-file",
+  "agency": "DGI",
+  "title": {
+    "fr": "Ouverture du dossier fiscal — personne physique",
+    "ar": "فتح الملف الجبائي — شخص طبيعي",
+    "darija": "فتح الملف الجبائي — شخص طبيعي"
+  },
+  "summary": {
+    "fr": "Les captures partagées montrent une procédure d’ouverture de dossier fiscal et une liste de pièces. Les pièces exactes doivent être confirmées sur la page ou le formulaire DGI en vigueur avant d’être présentées comme officielles.",
+    "ar": "تُظهر الصور المرفقة إجراء فتح ملف جبائي وقائمة وثائق. يجب تأكيد الوثائق المطلوبة من صفحة أو استمارة المديرية العامة للضرائب السارية قبل عرضها كمتطلبات رسمية.",
+    "darija": "الصور يبيّنو فتح ملف جبائي وقائمة وثائق، بصح لازم نتأكدو من القائمة الحالية عند المديرية قبل ما نقولو رسمية."
+  },
+  "requirements": [
+    {
+      "id": "req-dgi-g8",
+      "document_type": "declaration_existence_g8",
+      "label": {
+        "fr": "Déclaration d’existence — série G n°8",
+        "ar": "تصريح بالوجود — سلسلة G رقم 8",
+        "darija": "تصريح بالوجود — سلسلة G رقم 8"
+      },
+      "required": true,
+      "max_age_days": null,
+      "must_not_be_expired": false,
+      "required_fields": [],
+      "notes": {
+        "fr": "Indiqué dans les captures fournies. À confirmer sur la page officielle détaillée avant usage comme exigence actuelle.",
+        "ar": "مذكور في الصور المرفقة. يجب تأكيده في الصفحة الرسمية التفصيلية قبل اعتماده كشرط حالي.",
+        "darija": "مذكور في الصور، لازم نتأكدو من الصفحة الرسمية قبل ما نعتمدوه."
+      },
+      "source": {
+        "title": "DGI — Portail officiel; procédure détaillée à retrouver",
+        "url": "https://www.mfdgi.gov.dz/",
+        "reference": "Capture fournie par l’équipe — non suffisante pour validation finale",
+        "consulted_on": "2026-12-11"
+      },
+      "status": "to_verify",
+      "verified_by": null
+    },
+    {
+      "id": "req-dgi-proof-activity",
+      "document_type": "proof_of_activity",
+      "label": {
+        "fr": "Justificatif d’exercice de l’activité",
+        "ar": "ما يثبت ممارسة النشاط",
+        "darija": "ما يثبت النشاط"
+      },
+      "required": true,
+      "max_age_days": null,
+      "must_not_be_expired": false,
+      "required_fields": [],
+      "notes": {
+        "fr": "La capture cite un justificatif d’activité, avec la carte d’auto-entrepreneur comme exemple. Confirmer la règle applicable à ce statut auprès de la DGI.",
+        "ar": "تذكر الصورة ما يثبت النشاط، مع بطاقة المقاول الذاتي كمثال. يجب تأكيد القاعدة المطبقة على هذا الوضع لدى المديرية.",
+        "darija": "الصورة تذكر ما يثبت النشاط، بصح لازم نتأكدو واش يطلبو بالضبط للمقاول الذاتي."
+      },
+      "source": {
+        "title": "DGI — Portail officiel; procédure détaillée à retrouver",
+        "url": "https://www.mfdgi.gov.dz/",
+        "reference": "Capture fournie par l’équipe — non suffisante pour validation finale",
+        "consulted_on": "2026-12-11"
+      },
+      "status": "to_verify",
+      "verified_by": null
+    },
+    {
+      "id": "req-dgi-birth-certificate",
+      "document_type": "birth_certificate",
+      "label": { "fr": "Acte de naissance", "ar": "شهادة الميلاد", "darija": null },
+      "required": true,
+      "max_age_days": null,
+      "must_not_be_expired": false,
+      "required_fields": [],
+      "notes": { "fr": "Visible dans la capture fournie; exigence actuelle à vérifier auprès de la DGI.", "ar": "مذكور في الصورة المرفقة؛ يجب التحقق من الشرط الحالي لدى المديرية.", "darija": null },
+      "source": { "title": "DGI — capture fournie; page officielle détaillée à retrouver", "url": "https://www.mfdgi.gov.dz/", "reference": "Capture fournie par l’équipe", "consulted_on": "2026-12-11" },
+      "status": "to_verify",
+      "verified_by": null
+    },
+    {
+      "id": "req-dgi-national-id",
+      "document_type": "national_identity_card",
+      "label": { "fr": "Copie de la carte nationale d’identité", "ar": "نسخة من بطاقة التعريف الوطنية", "darija": null },
+      "required": true,
+      "max_age_days": null,
+      "must_not_be_expired": false,
+      "required_fields": [],
+      "notes": { "fr": "Visible dans la capture fournie; exigence actuelle à vérifier auprès de la DGI.", "ar": "مذكور في الصورة المرفقة؛ يجب التحقق من الشرط الحالي لدى المديرية.", "darija": null },
+      "source": { "title": "DGI — capture fournie; page officielle détaillée à retrouver", "url": "https://www.mfdgi.gov.dz/", "reference": "Capture fournie par l’équipe", "consulted_on": "2026-12-11" },
+      "status": "to_verify",
+      "verified_by": null
+    },
+    {
+      "id": "req-dgi-residence-certificate",
+      "document_type": "residence_certificate",
+      "label": { "fr": "Certificat de résidence", "ar": "شهادة الإقامة", "darija": null },
+      "required": true,
+      "max_age_days": null,
+      "must_not_be_expired": false,
+      "required_fields": [],
+      "notes": { "fr": "Visible dans la capture fournie; exigence actuelle à vérifier auprès de la DGI.", "ar": "مذكور في الصورة المرفقة؛ يجب التحقق من الشرط الحالي لدى المديرية.", "darija": null },
+      "source": { "title": "DGI — capture fournie; page officielle détaillée à retrouver", "url": "https://www.mfdgi.gov.dz/", "reference": "Capture fournie par l’équipe", "consulted_on": "2026-12-11" },
+      "status": "to_verify",
+      "verified_by": null
+    },
+    {
+      "id": "req-dgi-premises-proof",
+      "document_type": "premises_proof",
+      "label": { "fr": "Contrat de location ou titre de propriété du local", "ar": "عقد إيجار أو سند ملكية المحل", "darija": null },
+      "required": true,
+      "max_age_days": null,
+      "must_not_be_expired": false,
+      "required_fields": [],
+      "notes": { "fr": "Visible dans la capture fournie; exigence actuelle à vérifier auprès de la DGI.", "ar": "مذكور في الصورة المرفقة؛ يجب التحقق من الشرط الحالي لدى المديرية.", "darija": null },
+      "source": { "title": "DGI — capture fournie; page officielle détaillée à retrouver", "url": "https://www.mfdgi.gov.dz/", "reference": "Capture fournie par l’équipe", "consulted_on": "2026-12-11" },
+      "status": "to_verify",
+      "verified_by": null
+    }
+  ],
+  "bring_in_person": [],
+  "data_status": "to_verify",
+  "updated_at": "2026-12-11T12:00:00Z"
+}

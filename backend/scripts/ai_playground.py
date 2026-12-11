@@ -22,20 +22,29 @@ load_dotenv(BACKEND / ".env")
 
 import uvicorn  # noqa: E402
 from fastapi import FastAPI, File, Form, UploadFile  # noqa: E402
-from fastapi.responses import HTMLResponse, JSONResponse  # noqa: E402
+from fastapi import HTTPException  # noqa: E402
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
 
-from app.ai import AiModuleError, AiSettings, all_labels, ask_audio, ask_text, load_catalog, make_client, translate_note  # noqa: E402
+from app.ai import (  # noqa: E402
+    AiModuleError, AiSettings, all_labels, ask_audio, ask_text, audio_path, load_catalog, make_azure_speech,
+    make_client, make_elevenlabs_speech, synthesize, translate_note,
+)
 from app.ai.errors import demo_unavailable  # noqa: E402
+from app.ai.tts import audio_id_for, media_type, open_pending_stream, pcm_from_cache, prepare_stream  # noqa: E402
+from fastapi.responses import Response  # noqa: E402
 
 settings = AiSettings.from_env()
 client = make_client(settings)
+azure = make_azure_speech(settings)
+eleven = make_elevenlabs_speech(settings)
 real = BACKEND / "data" / "procedures"
 CATALOG_DIR = real if any(real.glob("*.json")) else BACKEND / "tests" / "fixtures" / "procedures"
 CATALOG = load_catalog(CATALOG_DIR)
 PAGE = (Path(__file__).parent / "ai_playground.html").read_text(encoding="utf-8")
 
 app = FastAPI(title="SAHLA AI playground")
+ANSWER_CACHE: dict = {}  # test page only, in memory: cleared when the page server restarts
 
 
 @app.exception_handler(AiModuleError)
@@ -52,6 +61,11 @@ class NoteIn(BaseModel):
     note: str
 
 
+class TtsIn(BaseModel):
+    text: str
+    language: str
+
+
 def _need_client():
     if client is None:
         raise demo_unavailable("no GEMINI_API_KEY in backend/.env")
@@ -64,16 +78,25 @@ def page():
 
 @app.get("/info")
 def info():
-    return {"model": settings.model, "fallback": settings.fallback_model, "thinking": settings.thinking_level, "live": client is not None,
+    tts_name = (f"Azure {azure.voice_for('darija')}" if azure else f"ElevenLabs {eleven.voice_for('darija')}" if eleven
+                else "browser voice (no AZURE_SPEECH_KEY / ELEVENLABS_API_KEY)")
+    return {"tts": tts_name,
+            "text_first": client.text_first if client else None,
+            "model": settings.model, "fallback": (client.fallback_models + ([f"groq {client.backup.model}"] if client.backup else [])) if client else [], "thinking": settings.thinking_level, "live": client is not None,
             "catalog": [p["id"] for p in CATALOG], "fictional_catalog": "fixtures" in CATALOG_DIR.parts}
 
 
 @app.post("/ask")
 def ask(body: AskIn):
     _need_client()
+    key = (body.question.strip().casefold(), body.language_hint or "")
+    if key in ANSWER_CACHE:  # free plan = 20 requests/day/model: never pay twice for the same question
+        return ANSWER_CACHE[key] | {"seconds": 0.0, "model": "cache (same question already asked)"}
     t = time.monotonic()
     a = ask_text(body.question, CATALOG, client, language_hint=body.language_hint or None)
-    return a.model_dump() | {"seconds": round(time.monotonic() - t, 1)}
+    result = a.model_dump() | {"seconds": round(time.monotonic() - t, 1), "model": client.last_model}
+    ANSWER_CACHE[key] = result
+    return result
 
 
 @app.post("/ask-audio")
@@ -82,7 +105,7 @@ async def ask_voice(audio: UploadFile = File(...), language_hint: str = Form("")
     data = await audio.read()
     t = time.monotonic()
     a = ask_audio(data, audio.content_type or "", CATALOG, client, language_hint=language_hint or None)
-    return a.model_dump() | {"seconds": round(time.monotonic() - t, 1)}
+    return a.model_dump() | {"seconds": round(time.monotonic() - t, 1), "model": client.last_model}
 
 
 @app.post("/translate")
@@ -90,6 +113,55 @@ def translate(body: NoteIn):
     _need_client()
     t = time.monotonic()
     return translate_note(body.note, client, glossary=all_labels(CATALOG)) | {"seconds": round(time.monotonic() - t, 1)}
+
+
+@app.post("/tts")
+def tts(body: TtsIn):
+    """Same as the product's POST /tts: audio_url, or null -> the page uses the browser voice.
+    With ElevenLabs (and no Azure) the url comes back at once and GET /audio streams the voice."""
+    t = time.monotonic()
+    if eleven and not azure:
+        url = prepare_stream(body.text, body.language, settings.storage_dir, eleven)
+        if url:
+            return {"audio_url": url, "voice": f"ElevenLabs {eleven.voice_for(body.language)} (streamed)",
+                    "seconds": round(time.monotonic() - t, 1)}
+    url = synthesize(body.text, body.language, client, settings.storage_dir, azure=azure, elevenlabs=eleven)
+    voice = None
+    if url:  # which provider made it: the cache id tells (same hash as tts.synthesize)
+        for name, prov in (("Azure", azure), ("ElevenLabs", eleven)):
+            if prov and url.endswith(audio_id_for(body.text.strip(), body.language, f"{name.lower()}:{prov.voice_for(body.language)}")):
+                voice = f"{name} {prov.voice_for(body.language)}"
+        voice = voice or "Gemini TTS"
+    return {"audio_url": url, "voice": voice, "seconds": round(time.monotonic() - t, 1)}
+
+
+@app.get("/audio/{audio_id}")
+def audio(audio_id: str):
+    path = audio_path(audio_id, settings.storage_dir)
+    if path is not None:
+        return FileResponse(path, media_type=media_type(path))
+    try:
+        chunks = open_pending_stream(audio_id, settings.storage_dir, eleven)
+    except AiModuleError as exc:
+        return JSONResponse(exc.to_error_body(), status_code=502)  # the page falls back to the browser voice
+    if chunks is None:
+        raise HTTPException(404)
+    return StreamingResponse(chunks, media_type="audio/mpeg")
+
+
+@app.get("/audio/{audio_id}/pcm")
+def audio_pcm(audio_id: str):
+    """Raw PCM pieces for the page's Web Audio player: sound starts with the first piece (~1 s), in every browser."""
+    cached = pcm_from_cache(audio_id, settings.storage_dir)
+    if cached is not None:
+        return Response(cached, media_type="application/octet-stream")
+    try:
+        chunks = open_pending_stream(audio_id, settings.storage_dir, eleven, pcm=True)
+    except AiModuleError as exc:
+        return JSONResponse(exc.to_error_body(), status_code=502)
+    if chunks is None:
+        raise HTTPException(404)
+    return StreamingResponse(chunks, media_type="application/octet-stream")
 
 
 if __name__ == "__main__":

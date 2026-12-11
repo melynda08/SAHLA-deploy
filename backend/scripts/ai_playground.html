@@ -83,24 +83,95 @@
 
   fetch("/info").then(r => r.json()).then(i => {
     $("info").innerHTML = (i.live ? "✅ Live AI" : "⚠️ No API key: demo mode")
-      + ` · model <b>${esc(i.model)}</b> (thinking: ${esc(i.thinking || "default")})`
+      + ` · text: <b>${esc(i.text_first === "groq" ? "Groq first" : "Gemini first")}</b> · voice: Gemini <b>${esc(i.model)}</b>`
+      + ` · voice: <b>${esc(i.tts)}</b>`
       + ` · catalog: ${esc(i.catalog.join(", "))}`
       + (i.fictional_catalog ? " · <b>fictional test catalog</b> (real lists come from Person 6)" : "");
   });
 
-  const examples = ["wach lazem bach ndir had la procédure?", "واش هي الوثائق اللي لازمني؟", "Quels documents faut-il ?", "kifach ndir passeport?", "wach dossier ta3i yetqbel?"];
+  const examples = ["wach lazemni bach nfta7 dossier fiscal?", "كيفاش نتسجل أوطو أونتروبرونور؟", "CASNOS chhal 3andi wa9t bach nsarah?", "Quels documents pour le dossier fiscal ?", "chhal nkhalass impôt f l3am?", "wach dossier ta3i yetqbel?"];
   $("examples").innerHTML = examples.map(e => `<button class="secondary" data-q="${esc(e)}">${esc(e)}</button>`).join("");
   $("examples").addEventListener("click", e => { const q = e.target.dataset.q; if (q) { $("q").value = q; ask(); } });
 
-  function speak(text, lang) {
+  // One <audio> element, unlocked during a user click (Safari blocks play() that happens seconds after the click,
+  // e.g. after waiting for the AI and the voice). Once unlocked, later play() calls on it are allowed.
+  const player = new Audio();
+  let unlocked = false;
+  const SILENCE = "data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YSADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==";  // 0.05 s of silence
+  // Web Audio player for streamed raw PCM (16-bit, 24 kHz, mono): each piece is played as soon as it arrives.
+  let audioCtx = null, pcmSources = [], playToken = 0;
+  function ctx() { return audioCtx || (audioCtx = new (window.AudioContext || window.webkitAudioContext)()); }
+  function stopPcm() { playToken++; pcmSources.forEach(src => { try { src.stop(); } catch (e) {} }); pcmSources = []; }
+  async function playPcmStream(url) {
+    const token = ++playToken, ac = ctx();
+    if (ac.state !== "running") await ac.resume();
+    const resp = await fetch(url);
+    if (!resp.ok || !resp.body) throw new Error("voice HTTP " + resp.status);
+    const reader = resp.body.getReader();
+    let at = 0, pending = new Uint8Array(0), first = true;
+    const flush = (bytes) => {
+      const n = bytes.length - (bytes.length % 2);
+      if (!n) return bytes;
+      const samples = new Int16Array(bytes.slice(0, n).buffer);
+      const buf = ac.createBuffer(1, samples.length, 24000), ch = buf.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) ch[i] = samples[i] / 32768;
+      const src = ac.createBufferSource();
+      src.buffer = buf; src.connect(ac.destination);
+      at = Math.max(at, ac.currentTime + (first ? 0.05 : 0.01)); first = false;
+      src.start(at); at += buf.duration; pcmSources.push(src);
+      return bytes.slice(n);
+    };
+    while (true) {
+      const { done, value } = await reader.read();
+      if (token !== playToken) { reader.cancel(); return; }
+      if (done) break;
+      const merged = new Uint8Array(pending.length + value.length);
+      merged.set(pending); merged.set(value, pending.length);
+      pending = merged.length >= 9600 ? flush(merged) : merged;  // play in pieces of >= 0.2 s
+    }
+    flush(pending);
+  }
+
+  function unlockAudio() {
+    if (unlocked) return;
+    try { ctx().resume(); } catch (e) {}
+    unlocked = true;
+    player.src = SILENCE;
+    player.play().catch(() => { unlocked = false; });
+  }
+  document.addEventListener("click", unlockAudio, true);
+  document.addEventListener("touchstart", unlockAudio, true);
+
+  function browserSpeak(text, lang) {
     if (!("speechSynthesis" in window)) return;
-    speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     const want = lang === "fr" ? "fr" : "ar";
-    const voice = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith(want));
+    // Best voice first: an Algerian one if the system has it, then Chrome's "Google" voices (more natural), then any.
+    const voices = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith(want));
+    const voice = voices.find(v => /ar-dz/i.test(v.lang)) || voices.find(v => /google/i.test(v.name)) || voices[0];
     if (voice) u.voice = voice;
     u.lang = want === "fr" ? "fr-FR" : "ar";
     speechSynthesis.speak(u);
+  }
+  // Same flow as the product: POST /tts -> audio_url (Azure Algerian voice) or null -> browser voice.
+  async function speak(text, lang, voiceLabel) {
+    player.pause();
+    stopPcm();
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    let t = null;
+    try { t = await post("/tts", { text, language: lang }); } catch (e) { /* server down: browser voice */ }
+    if (voiceLabel) $(voiceLabel).textContent = t && t.audio_url ? `${t.voice} · ${t.seconds}s` : "browser voice (fallback)";
+    if (t && t.audio_url && /streamed/.test(t.voice || "")) {
+      try { await playPcmStream(t.audio_url + "/pcm"); return; }
+      catch (e) { /* e.g. saved earlier as MP3: play the file below (it falls back to the browser voice on error) */ }
+    }
+    if (t && t.audio_url) {
+      player.onerror = () => { if (voiceLabel) $(voiceLabel).textContent = "browser voice (voice service failed)"; browserSpeak(text, lang); };
+      player.src = t.audio_url;
+      player.play().catch(() => {  // still blocked: let the user start it
+        if (voiceLabel) $(voiceLabel).innerHTML += ` <button class="secondary" onclick="player.play()">▶ Play voice</button>`;
+      });
+    } else browserSpeak(text, lang);
   }
 
   function render(target, a) {
@@ -113,10 +184,10 @@
       (a.transcript ? `<div class="transcript">You said: <span dir="auto">${esc(a.transcript)}</span></div>` : "")
       + `<div class="answer ${a.out_of_scope ? "oos" : ""}" dir="${rtl ? "rtl" : "ltr"}">${esc(a.answer)}</div>`
       + `<div class="row" style="margin-top:8px"><button class="secondary speak">🔊 Read aloud</button></div>`
-      + `<div class="meta">language: <b>${esc(a.answer_language)}</b> · out of scope: <b>${a.out_of_scope}</b> · ${a.seconds}s<br>`
+      + `<div class="meta">language: <b>${esc(a.answer_language)}</b> · out of scope: <b>${a.out_of_scope}</b> · ${a.seconds}s · model: ${esc(a.model || "")} · voice: <span id="${target}-voice">…</span><br>`
       + `cited: ${(a.cited_requirement_ids || []).map(c => `<span class="tag">${esc(c)}</span>`).join("") || "none"}</div>`;
-    $(target).querySelector(".speak").onclick = () => speak(a.answer, a.answer_language);
-    speak(a.answer, a.answer_language);
+    $(target).querySelector(".speak").onclick = () => speak(a.answer, a.answer_language, `${target}-voice`);
+    speak(a.answer, a.answer_language, `${target}-voice`);
   }
 
   async function post(url, body, isForm) {
