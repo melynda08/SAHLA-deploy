@@ -14,6 +14,7 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+.ruff_cache/
 backend/sahla.db
 backend/storage/
 storage/
@@ -22,3 +23,7 @@ storage/
 node_modules/
 .next/
 out/
+
+# API test caches
+.schemathesis/
+backend/.schemathesis/
