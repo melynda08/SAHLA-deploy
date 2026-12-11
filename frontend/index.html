@@ -6,42 +6,64 @@
   <meta name="theme-color" content="#f6f7f4">
   <meta name="api-base-url" content="http://localhost:8000/api/v1">
   <title>SAHLA — Vos démarches, plus simplement</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Readex+Pro:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="workflows.css">
   <style>
     :root {
       color-scheme: light;
+      --paper: #f6f7f4;
+      --band: #eef2ef;
+      --surface: #ffffff;
+      --raised: #f2f5f3;
       --ink: #17352f;
+      --secondary: #4c5f57;
       --muted: #64746d;
+      --line: rgba(23, 53, 47, .10);
+      --line-strong: rgba(23, 53, 47, .20);
       --green: #176b52;
       --green-dark: #10513f;
       --mint: #e6f2eb;
-      --paper: #f6f7f4;
       --white: #fff;
-      --line: #dce5df;
       --amber: #80530b;
       --amber-bg: #fff4d8;
       --red: #9c3434;
-      --shadow: 0 18px 48px rgba(27, 57, 46, .08);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --red-bg: #fbeeed;
+      --positive: #1f7a4d;
+      --shadow: 0 1px 2px rgba(23, 53, 47, .05);
+      --float: 0 8px 24px rgba(23, 53, 47, .06);
+      --ease: cubic-bezier(.22, 1, .36, 1);
+      --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+      font-family: "Readex Pro", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", sans-serif;
       font-synthesis: none;
       text-rendering: optimizeLegibility;
     }
 
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
 
     body {
       min-width: 320px;
       margin: 0;
       background: var(--paper);
       color: var(--ink);
+      font-size: 15px;
+      line-height: 1.5;
     }
 
-    button, input, select { font: inherit; }
+    [dir="rtl"] body { font-size: 16px; line-height: 1.7; }
+    h1, h2, h3, h4 { font-weight: 500; }
+    strong, b { font-weight: 600; }
+    button, input, select, textarea { font: inherit; }
     button, a, select { -webkit-tap-highlight-color: transparent; }
-    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
-      outline: 3px solid #d39235;
-      outline-offset: 3px;
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 2px;
     }
+
+    .icon { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    [dir="rtl"] .icon-dir { transform: scaleX(-1); }
 
     .page-shell { min-height: 100vh; overflow: hidden; }
     .container { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
@@ -50,59 +72,60 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      min-height: 82px;
-      border-bottom: 1px solid rgba(23, 53, 47, .08);
+      min-height: 72px;
+      border-bottom: 1px solid var(--line);
     }
 
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 11px;
+      gap: 12px;
       color: var(--ink);
       text-decoration: none;
-      font-size: 22px;
-      font-weight: 850;
-      letter-spacing: .11em;
+      font-size: 18px;
+      font-weight: 600;
     }
 
     .brand-mark {
       display: grid;
-      width: 38px;
-      height: 38px;
+      width: 32px;
+      height: 32px;
       place-items: center;
-      border-radius: 12px;
+      border-radius: 8px;
       background: var(--green);
       color: white;
-      font-size: 19px;
-      letter-spacing: 0;
+      font-size: 17px;
+      font-weight: 500;
     }
 
-    .topbar-end { display: flex; align-items: center; gap: 18px; }
+    .topbar-end { display: flex; align-items: center; gap: 16px; }
     .secure-note { color: var(--muted); font-size: 13px; }
-    .language-switch { display: flex; gap: 5px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); }
+    .language-switch { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 
     .language-switch button {
-      min-width: 46px;
-      min-height: 38px;
-      padding: 0 10px;
+      min-width: 44px;
+      min-height: 32px;
+      padding: 0 12px;
       border: 0;
       border-radius: 8px;
       background: transparent;
       color: var(--muted);
       cursor: pointer;
       font-size: 13px;
-      font-weight: 750;
+      font-weight: 500;
+      transition: background-color .15s var(--ease), color .15s var(--ease);
     }
 
+    .language-switch button:hover { color: var(--ink); }
     .language-switch button[aria-pressed="true"] { background: var(--mint); color: var(--green-dark); }
-    .notice { margin-top: 18px; }
+    .notice { margin-top: 16px; }
 
     .notice-inner {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      padding: 13px 16px;
+      padding: 12px 16px;
       border: 1px solid #ead29a;
       border-radius: 12px;
       background: var(--amber-bg);
@@ -111,246 +134,266 @@
     }
 
     .notice-inner[hidden] { display: none; }
-    .notice-copy { display: flex; align-items: center; gap: 10px; }
-    .notice-icon { font-size: 18px; }
+    .notice-copy { display: flex; align-items: center; gap: 8px; }
     .notice button { border: 0; background: none; color: inherit; text-decoration: underline; cursor: pointer; }
 
     .hero {
       display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr);
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
       align-items: center;
       gap: 64px;
-      padding-block: 74px 68px;
+      padding-block: 80px 72px;
     }
 
     .eyebrow {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      margin-bottom: 19px;
-      color: var(--green);
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: .08em;
-      text-transform: uppercase;
+      margin-bottom: 16px;
+      color: var(--green-dark);
+      font-size: 14px;
+      font-weight: 500;
     }
 
-    .eyebrow-mark { width: 8px; height: 8px; border-radius: 50%; background: #d8a139; }
-    h1 { max-width: 660px; margin: 0; font-size: clamp(42px, 5.3vw, 68px); line-height: 1.06; letter-spacing: -.045em; }
+    .eyebrow-mark { display: none; }
+    h1 { max-width: 680px; margin: 0; font-size: clamp(40px, 4.4vw, 56px); line-height: 1.08; letter-spacing: -.03em; }
     .hero-accent { color: var(--green); }
-    .hero-copy { max-width: 580px; margin: 22px 0 0; color: var(--muted); font-size: 18px; line-height: 1.75; }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .hero-copy { max-width: 36rem; margin: 24px 0 0; color: var(--secondary); font-size: 18px; line-height: 1.6; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 
     .button {
       display: inline-flex;
-      min-height: 52px;
+      min-height: 48px;
       align-items: center;
       justify-content: center;
-      gap: 9px;
+      gap: 8px;
       padding: 0 20px;
       border: 1px solid transparent;
-      border-radius: 12px;
+      border-radius: 10px;
       cursor: pointer;
-      font-weight: 750;
+      font-weight: 500;
       text-decoration: none;
-      transition: background .18s ease, transform .18s ease;
+      transition: background-color .15s var(--ease), border-color .15s var(--ease), transform .12s var(--ease);
     }
 
-    .button:hover { transform: translateY(-1px); }
+    .button:active { transform: scale(.98); }
     .button-primary { background: var(--green); color: white; }
     .button-primary:hover { background: var(--green-dark); }
-    .button-secondary { border-color: var(--line); background: white; color: var(--ink); }
-    .button-small { min-height: 40px; padding-inline: 14px; font-size: 14px; }
+    .button-secondary { border-color: var(--line-strong); background: var(--surface); color: var(--ink); }
+    .button-secondary:hover { background: var(--raised); }
+    .button-small { min-height: 36px; padding-inline: 16px; font-size: 14px; }
+    .button:disabled { cursor: not-allowed; opacity: .6; }
 
-    .hero-art {
-      position: relative;
-      min-height: 380px;
-      overflow: hidden;
-      border-radius: 28px;
-      background: #e4eee7;
-      box-shadow: var(--shadow);
+    /* Hero: a real case, the moment of the page */
+    .hero-preview {
+      margin: 0;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--surface);
+      box-shadow: var(--float);
     }
 
-    .hero-art::before, .hero-art::after {
-      position: absolute;
-      border: 1px solid rgba(23, 107, 82, .13);
-      border-radius: 50%;
-      content: "";
+    .preview-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .preview-label { display: block; color: var(--muted); font-size: 13px; }
+    .preview-procedure { display: block; margin-top: 4px; font-size: 16px; font-weight: 500; }
+    .preview-name { margin: 16px 0 0; color: var(--secondary); font-size: 14px; }
+    .preview-rows { display: grid; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+    .preview-row {
+      display: grid;
+      grid-template-columns: 8px minmax(0, 1fr);
+      gap: 4px 12px;
+      align-items: baseline;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+    }
+    .preview-row .dot { align-self: center; }
+    .preview-doc { font-weight: 500; }
+    .preview-state { grid-column: 2; color: var(--muted); font-size: 13px; }
+    .preview-row.is-negative { border-color: rgba(156, 52, 52, .25); background: var(--red-bg); }
+    .preview-row.is-negative .preview-state { color: var(--red); }
+    .preview-row.is-warning { border-color: rgba(128, 83, 11, .22); background: var(--amber-bg); }
+    .preview-row.is-warning .preview-state { color: var(--amber); }
+    .preview-foot { display: flex; align-items: center; gap: 8px; margin-top: 16px; color: var(--secondary); font-size: 14px; }
+    .preview-foot .icon { color: var(--green); }
+    .preview-state .mono { font-size: 12px; }
+
+    .dot { display: inline-block; width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; background: var(--muted); }
+    .dot.positive { background: var(--positive); }
+    .dot.warning { background: #c78a1c; }
+    .dot.negative { background: var(--red); }
+
+    /* Signature: the case code is a counter ticket */
+    .ticket {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 16px;
+      border-radius: 6px;
+      background: var(--mint);
+      color: var(--green-dark);
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      direction: ltr;
+      -webkit-mask: radial-gradient(circle 5px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat,
+                    radial-gradient(circle 5px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
+              mask: radial-gradient(circle 5px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat,
+                    radial-gradient(circle 5px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
     }
 
-    .hero-art::before { width: 300px; height: 300px; inset: -98px -70px auto auto; }
-    .hero-art::after { width: 220px; height: 220px; inset: auto auto -100px -65px; }
-
-    .art-card {
-      position: absolute;
-      inset: 36px 32px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 30px;
-      border: 1px solid rgba(255,255,255,.86);
-      border-radius: 22px;
-      background: rgba(255,255,255,.78);
-      box-shadow: 0 16px 38px rgba(35, 75, 58, .08);
-      backdrop-filter: blur(8px);
-    }
-
-    .art-label { color: var(--muted); font-size: 13px; font-weight: 700; }
-    .art-title { margin-top: 7px; font-size: 24px; font-weight: 800; letter-spacing: -.03em; }
-    .art-rule { height: 1px; margin-block: 22px; background: var(--line); }
-    .art-step { display: flex; align-items: center; gap: 12px; margin-top: 15px; color: #344c43; font-size: 14px; }
-    .step-number { display: grid; width: 29px; height: 29px; flex: 0 0 auto; place-items: center; border-radius: 9px; background: var(--mint); color: var(--green); font-size: 13px; font-weight: 800; }
-
-    .language-section { padding-bottom: 70px; }
+    .language-section { padding-bottom: 72px; }
     .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 20px; }
-    .section-heading h2 { margin: 0; font-size: 25px; letter-spacing: -.03em; }
-    .section-heading p { max-width: 470px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .section-heading h2 { margin: 0; font-size: 24px; letter-spacing: -.01em; }
+    .section-heading p { max-width: 30rem; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
 
-    .language-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .language-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
     .language-card {
       display: flex;
-      min-height: 112px;
+      min-height: 88px;
       align-items: center;
       gap: 16px;
-      padding: 21px;
+      padding: 20px 24px;
       border: 1px solid var(--line);
       border-radius: 16px;
-      background: var(--white);
+      background: var(--surface);
       color: var(--ink);
       cursor: pointer;
       text-align: start;
-      transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+      transition: border-color .15s var(--ease), background-color .15s var(--ease);
     }
 
-    .language-card:hover, .language-card[aria-pressed="true"] { transform: translateY(-2px); border-color: #9fc5ae; box-shadow: 0 10px 24px rgba(27, 57, 46, .07); }
-    .language-symbol { display: grid; width: 52px; height: 52px; flex: 0 0 auto; place-items: center; border-radius: 15px; background: var(--mint); font-size: 25px; }
-    .language-name { display: block; font-size: 17px; font-weight: 800; }
+    .language-card:hover { border-color: var(--line-strong); }
+    .language-card[aria-pressed="true"] { border-color: var(--green); }
+    .language-symbol { display: none; }
+    .language-name { display: block; font-size: 17px; font-weight: 500; }
     .language-hint { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; }
-    .arrow { margin-inline-start: auto; color: var(--green); font-size: 21px; }
+    .arrow { display: inline-flex; margin-inline-start: auto; color: var(--muted); }
+    .arrow .icon, #read-answer .icon { width: 16px; height: 16px; }
+    .language-card[aria-pressed="true"] .arrow { color: var(--green); }
 
-    .assistant-section { padding-block: 58px 70px; background: #edf2ee; }
-    .assistant-layout { display: grid; grid-template-columns: minmax(0, .8fr) minmax(360px, 1.2fr); gap: 42px; align-items: start; }
-    .assistant-intro h2 { margin: 0; font-size: clamp(29px, 3.5vw, 40px); letter-spacing: -.04em; }
-    .assistant-intro > p { margin: 14px 0 22px; color: var(--muted); line-height: 1.7; }
-    .privacy-note { display: flex; gap: 10px; color: var(--muted); font-size: 13px; line-height: 1.6; }
-    .privacy-note strong { color: var(--ink); }
+    .assistant-section { padding-block: 64px 72px; background: var(--band); }
+    .assistant-layout { display: grid; grid-template-columns: minmax(0, .8fr) minmax(360px, 1.2fr); gap: 40px; align-items: start; }
+    .assistant-intro h2 { margin: 0; font-size: clamp(28px, 3.4vw, 36px); line-height: 1.15; letter-spacing: -.015em; }
+    .assistant-intro > p { margin: 16px 0 24px; color: var(--secondary); line-height: 1.7; }
+    .privacy-note { display: flex; gap: 8px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .privacy-note .icon { width: 16px; height: 16px; margin-top: 2px; }
+    .privacy-note strong { color: var(--ink); font-weight: 500; }
 
-    .assistant-card { padding: 24px; border: 1px solid var(--line); border-radius: 18px; background: var(--white); box-shadow: var(--shadow); }
-    .field-label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 750; }
-    .select-wrap { margin-bottom: 17px; }
+    .assistant-card { padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); }
+    .field-label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500; }
+    .select-wrap { margin-bottom: 16px; }
     select, input[type="text"] {
       width: 100%;
       min-height: 48px;
-      padding: 10px 13px;
-      border: 1px solid #cbd8d0;
+      padding: 12px;
+      border: 1px solid var(--line-strong);
       border-radius: 10px;
       background: white;
       color: var(--ink);
     }
 
     .question-wrap { position: relative; }
-    .question-wrap input { padding-inline-end: 54px; }
-    .mic-button.recording { background: #c62828 !important; color: #fff; animation: mic-pulse 1.2s ease-in-out infinite; }
-    @keyframes mic-pulse { 50% { box-shadow: 0 0 0 6px rgba(198, 40, 40, .25); } }
+    .question-wrap input { padding-inline-end: 56px; }
     .mic-button {
       position: absolute;
-      inset-inline-end: 5px;
-      top: 5px;
+      inset-inline-end: 4px;
+      top: 4px;
       display: grid;
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       place-items: center;
       border: 0;
       border-radius: 8px;
       background: var(--mint);
       color: var(--green-dark);
       cursor: pointer;
-      font-size: 18px;
+      transition: background-color .15s var(--ease), color .15s var(--ease);
     }
+    .mic-button:hover { background: #d6eadf; }
+    .mic-button.recording { background: var(--red); color: #fff; animation: mic-live 1.2s var(--ease) infinite; }
+    @keyframes mic-live { 50% { opacity: .72; } }
 
-    .form-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; }
-    .form-hint { color: var(--muted); font-size: 12px; }
-    .form-error { margin: 14px 0 0; color: var(--red); font-size: 14px; line-height: 1.5; }
+    .form-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; }
+    .form-hint { color: var(--muted); font-size: 13px; }
+    .form-error { margin: 16px 0 0; color: var(--red); font-size: 14px; line-height: 1.5; }
     .form-error[hidden] { display: none; }
-    .demo-questions { display: grid; gap: 10px; margin-top: 20px; }
+    .demo-questions { display: grid; gap: 12px; margin-top: 20px; }
     .demo-questions[hidden] { display: none; }
-    .demo-questions-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .demo-questions-heading strong { font-size: 14px; }
+    .demo-questions-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .demo-questions-heading strong { font-size: 14px; font-weight: 500; }
     .demo-question-buttons { display: grid; gap: 8px; }
-    .demo-question-button { min-height: 52px; padding: 12px 15px; border: 1px solid var(--line); border-radius: 11px; background: #f7faf7; color: var(--ink); cursor: pointer; font: inherit; font-weight: 700; text-align: start; }
-    .demo-question-button:hover { border-color: #9fc5ae; background: var(--mint); }
-    .demo-question-button:disabled { cursor: wait; opacity: .65; }
-    .answer-panel { margin-top: 18px; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: #fbfcfa; }
+    .demo-question-button { min-height: 48px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); cursor: pointer; font: inherit; font-weight: 500; text-align: start; transition: background-color .15s var(--ease), border-color .15s var(--ease); }
+    .demo-question-button:hover { border-color: var(--line-strong); background: var(--mint); }
+    .demo-question-button:disabled { cursor: wait; opacity: .6; }
+    .answer-panel { margin-top: 20px; padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
     .answer-panel[hidden] { display: none; }
     .answer-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .answer-label { font-size: 13px; font-weight: 800; color: var(--green-dark); }
+    .answer-label { color: var(--green-dark); font-size: 13px; font-weight: 500; }
     .answer-text { margin: 12px 0 0; line-height: 1.75; white-space: pre-wrap; }
-    .answer-meta { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 13px; }
-    .pill { display: inline-flex; min-height: 27px; align-items: center; padding: 4px 9px; border-radius: 99px; background: var(--mint); color: var(--green-dark); font-size: 12px; font-weight: 750; }
-    .pill-demo { background: #edf0f7; color: #47546b; }
-    .requirement-list { display: grid; gap: 9px; margin-top: 14px; }
-    .requirement-card { padding: 13px; border: 1px solid var(--line); border-radius: 11px; background: white; }
-    .requirement-title { font-weight: 750; line-height: 1.45; }
-    .requirement-source { display: inline-block; margin-top: 5px; color: var(--green-dark); font-size: 13px; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+    .answer-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .pill { display: inline-flex; min-height: 24px; align-items: center; padding: 4px 8px; border-radius: 6px; background: var(--mint); color: var(--green-dark); font-size: 12px; font-weight: 500; }
+    .pill-demo { background: var(--raised); color: var(--secondary); }
+    .requirement-list { display: grid; gap: 8px; margin-top: 16px; }
+    .requirement-card { padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: white; }
+    .requirement-title { font-weight: 500; line-height: 1.45; }
+    .requirement-source { display: inline-block; margin-top: 4px; color: var(--green-dark); font-size: 13px; text-decoration-thickness: 1px; text-underline-offset: 2px; }
     .requirement-source[aria-disabled="true"] { color: var(--muted); text-decoration: none; }
-    .requirement-status { display: inline-flex; margin-top: 8px; padding: 4px 8px; border-radius: 7px; background: var(--amber-bg); color: var(--amber); font-size: 12px; font-weight: 750; }
+    .requirement-status { display: inline-flex; margin-top: 8px; padding: 4px 8px; border-radius: 6px; background: var(--amber-bg); color: var(--amber); font-size: 12px; font-weight: 500; }
 
-    .services { padding-block: 68px 74px; }
-    .service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 23px; }
-    .service-card { min-height: 165px; padding: 22px; border: 1px solid var(--line); border-radius: 16px; background: white; }
-    .service-icon { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 12px; background: var(--mint); font-size: 20px; }
-    .service-card h3 { margin: 17px 0 7px; font-size: 17px; }
-    .service-card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .services { padding-block: 72px; }
+    .service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 24px; }
+    .service-card { padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+    .service-icon { display: inline-flex; color: var(--green); }
+    .service-icon .icon { width: 20px; height: 20px; }
+    .service-card h3 { margin: 16px 0 8px; font-size: 17px; }
+    .service-card p { margin: 0; color: var(--secondary); font-size: 14px; line-height: 1.6; }
 
     footer { border-top: 1px solid var(--line); }
-    .footer-inner { display: flex; min-height: 76px; align-items: center; justify-content: space-between; gap: 20px; color: var(--muted); font-size: 13px; }
-    .footer-brand { color: var(--green-dark); font-weight: 850; letter-spacing: .1em; }
+    .footer-inner { display: flex; min-height: 72px; align-items: center; justify-content: space-between; gap: 20px; color: var(--muted); font-size: 13px; }
+    .footer-brand { color: var(--green-dark); font-weight: 600; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-    [dir="rtl"] { letter-spacing: 0; }
-    [dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] .art-title { letter-spacing: 0; line-height: 1.35; }
+    [dir="rtl"] * { letter-spacing: 0 !important; }
+    [dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3 { line-height: 1.35; }
+    [dir="rtl"] .hero-copy, [dir="rtl"] .assistant-intro > p { line-height: 1.8; }
 
     @media (max-width: 1000px) {
-      .topbar { flex-wrap: wrap; gap: 10px; padding-block: 14px; }
-      .topbar-end { flex: 1 1 100%; justify-content: space-between; gap: 10px; }
+      .topbar { flex-wrap: wrap; gap: 12px; padding-block: 16px; }
+      .topbar-end { flex: 1 1 100%; justify-content: space-between; gap: 12px; }
       .secure-note { display: none; }
       .workflow-nav .button { white-space: nowrap; }
-      .hero { grid-template-columns: 1fr; gap: 32px; padding-block: 56px 52px; }
-      .hero-art { min-height: 320px; }
-      .art-card { inset: 24px; padding: 24px; }
-      .art-rule { margin-block: 14px; }
-      .art-step { margin-top: 10px; }
+      .hero { grid-template-columns: 1fr; gap: 40px; padding-block: 56px; }
     }
 
     @media (max-width: 800px) {
-      .hero { gap: 28px; padding-block: 48px; }
-      .hero-art { min-height: 300px; }
-      .assistant-layout { grid-template-columns: 1fr; gap: 25px; }
+      .hero { gap: 32px; padding-block: 48px; }
+      .assistant-layout { grid-template-columns: 1fr; gap: 24px; }
       .section-heading { align-items: start; flex-direction: column; }
     }
 
     @media (max-width: 600px) {
       .container { width: min(100% - 32px, 500px); }
-      .topbar { min-height: 70px; }
-      .brand { font-size: 19px; }
-      .brand-mark { width: 34px; height: 34px; }
-      .secure-note { display: none; }
-      .hero { padding-top: 42px; }
-      h1 { font-size: clamp(39px, 12vw, 54px); }
+      .topbar { min-height: 64px; }
+      .brand { font-size: 17px; }
+      .hero { padding-top: 40px; }
+      h1 { font-size: clamp(36px, 11vw, 44px); }
       .hero-copy { font-size: 16px; }
-      .hero-art { min-height: 340px; }
-      .art-card { inset: 20px; padding: 20px; }
+      .hero-preview { padding: 16px; }
       .hero-actions .button { width: 100%; }
       .language-cards, .service-grid { grid-template-columns: 1fr; }
-      .language-card { min-height: 88px; }
-      .assistant-section { padding-block: 45px; }
-      .assistant-card { padding: 17px; }
+      .language-card { min-height: 80px; }
+      .assistant-section { padding-block: 48px; }
+      .assistant-card { padding: 16px; }
       .form-actions { align-items: stretch; flex-direction: column; }
       .form-actions .button { width: 100%; }
-      .footer-inner { align-items: start; flex-direction: column; justify-content: center; padding-block: 18px; }
+      .footer-inner { align-items: start; flex-direction: column; justify-content: center; padding-block: 16px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation: none !important; }
     }
   </style>
 </head>
@@ -378,7 +421,7 @@
 
     <div class="container notice" id="health-notice" role="status" aria-live="polite" hidden>
       <div class="notice-inner">
-        <div class="notice-copy"><span class="notice-icon" aria-hidden="true">ⓘ</span><span id="health-message"></span></div>
+        <div class="notice-copy"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span id="health-message"></span></div>
         <button id="health-retry" type="button" data-i18n="retry">Réessayer</button>
       </div>
     </div>
@@ -386,25 +429,31 @@
     <main>
       <section class="container hero" aria-labelledby="hero-title">
         <div>
-          <div class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span><span data-i18n="eyebrow">Assistant des démarches administratives</span></div>
-          <h1 id="hero-title"><span data-i18n="heroTitle">Les démarches publiques,</span><br><span class="hero-accent" data-i18n="heroAccent">plus simples.</span></h1>
-          <p class="hero-copy" data-i18n="heroCopy">Posez vos questions, comprenez les documents nécessaires et préparez votre dossier avec un accompagnement clair, en français, en arabe ou en darija.</p>
+          <div class="eyebrow"><span data-i18n="eyebrow">Démarches ANAE, DGI et CASNOS</span></div>
+          <h1 id="hero-title"><span data-i18n="heroTitle">Arrivez au guichet</span><br><span class="hero-accent" data-i18n="heroAccent">avec un dossier complet</span></h1>
+          <p class="hero-copy" data-i18n="heroCopy">SAHLA lit vos pièces, signale ce qui manque ou a expiré et vous répond en darija, en arabe ou en français. L’agent reçoit un dossier déjà vérifié.</p>
           <div class="hero-actions">
-            <a class="button button-primary" href="#case-flow"><span data-flow-i18n="startFile">Créer un dossier</span><span aria-hidden="true">→</span></a>
-            <a class="button button-primary" href="#assistant"><span data-i18n="askCta">Poser une question</span><span aria-hidden="true">↗</span></a>
-            <a class="button button-secondary" href="#languages"><span data-i18n="languageCta">Choisir ma langue</span></a>
+            <a class="button button-primary" href="#case-flow"><span data-flow-i18n="startFile">Créer un dossier</span><svg class="icon icon-dir" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+            <a class="button button-secondary" href="#assistant"><span data-i18n="askCta">Poser une question</span></a>
           </div>
         </div>
-        <div class="hero-art" aria-label="Les étapes pour préparer un dossier" data-i18n-aria-label="stepsAria">
-          <div class="art-card">
-            <span class="art-label" data-i18n="guideLabel">VOTRE PARCOURS</span>
-            <span class="art-title" data-i18n="guideTitle">Un dossier, étape par étape</span>
-            <div class="art-rule"></div>
-            <div class="art-step"><span class="step-number">1</span><span data-i18n="stepOne">Choisissez une démarche</span></div>
-            <div class="art-step"><span class="step-number">2</span><span data-i18n="stepTwo">Vérifiez les pièces à fournir</span></div>
-            <div class="art-step"><span class="step-number">3</span><span data-i18n="stepThree">Présentez votre dossier au guichet</span></div>
+        <figure class="hero-preview" aria-labelledby="preview-label">
+          <div class="preview-head">
+            <div>
+              <span class="preview-label" id="preview-label" data-i18n="previewLabel">Exemple de dossier</span>
+              <span class="preview-procedure" data-i18n="previewProcedure">Dossier fiscal · DGI</span>
+            </div>
+            <span class="ticket">SAH-7KQ4MD</span>
           </div>
-        </div>
+          <p class="preview-name"><bdi>Fatima Benali</bdi></p>
+          <ul class="preview-rows">
+            <li class="preview-row"><span class="dot positive" aria-hidden="true"></span><span class="preview-doc" data-i18n="previewG8">Déclaration d’existence G n°8</span><span class="preview-state" data-i18n="previewOk">Conforme</span></li>
+            <li class="preview-row is-warning"><span class="dot warning" aria-hidden="true"></span><span class="preview-doc" data-i18n="previewBirth">Acte de naissance</span><span class="preview-state" data-i18n="previewVariant">Écrit « Fatma » : l’agent vérifie au guichet</span></li>
+            <li class="preview-row is-negative"><span class="dot negative" aria-hidden="true"></span><span class="preview-doc" data-i18n="previewId">Carte d’identité</span><span class="preview-state"><span data-i18n="previewExpired">Expirée le</span> <time class="mono" datetime="2024-06-05">05/06/2024</time></span></li>
+            <li class="preview-row"><span class="dot positive" aria-hidden="true"></span><span class="preview-doc" data-i18n="previewResidence">Certificat de résidence</span><span class="preview-state" data-i18n="previewOk">Conforme</span></li>
+          </ul>
+          <figcaption class="preview-foot"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/></svg><span data-i18n="previewFoot">Une pièce à remplacer avant de vous déplacer</span></figcaption>
+        </figure>
       </section>
 
       <section class="container language-section" id="languages" aria-labelledby="language-title">
@@ -414,13 +463,13 @@
         </div>
         <div class="language-cards">
           <button class="language-card" type="button" data-language="fr" aria-pressed="true" aria-label="Français">
-            <span class="language-symbol" aria-hidden="true">🇫🇷</span><span><span class="language-name">Français</span><span class="language-hint" data-i18n="frenchHint">Continuer en français</span></span><span class="arrow" aria-hidden="true">→</span>
+            <span><span class="language-name">Français</span><span class="language-hint" data-i18n="frenchHint">Continuer en français</span></span><span class="arrow" aria-hidden="true"><svg class="icon icon-dir" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
           </button>
           <button class="language-card" type="button" data-language="ar" aria-pressed="false" aria-label="العربية">
-            <span class="language-symbol" aria-hidden="true">🇩🇿</span><span><span class="language-name" lang="ar" dir="rtl">العربية</span><span class="language-hint" data-i18n="arabicHint">متابعة باللغة العربية</span></span><span class="arrow" aria-hidden="true">→</span>
+            <span><span class="language-name" lang="ar" dir="rtl">العربية</span><span class="language-hint" data-i18n="arabicHint">متابعة باللغة العربية</span></span><span class="arrow" aria-hidden="true"><svg class="icon icon-dir" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
           </button>
           <button class="language-card" type="button" data-language="darija" aria-pressed="false" aria-label="الدارجة">
-            <span class="language-symbol" aria-hidden="true">🗣️</span><span><span class="language-name" lang="ar" dir="rtl">الدارجة</span><span class="language-hint" data-i18n="darijaHint">بالدارجة الجزائرية</span></span><span class="arrow" aria-hidden="true">→</span>
+            <span><span class="language-name" lang="ar" dir="rtl">الدارجة</span><span class="language-hint" data-i18n="darijaHint">بالدارجة الجزائرية</span></span><span class="arrow" aria-hidden="true"><svg class="icon icon-dir" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
           </button>
         </div>
       </section>
@@ -428,10 +477,10 @@
       <section class="assistant-section" id="assistant" aria-labelledby="assistant-title">
         <div class="container assistant-layout">
           <div class="assistant-intro">
-            <div class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span><span data-i18n="assistantEyebrow">Une réponse appuyée sur les sources</span></div>
+            <div class="eyebrow"><span data-i18n="assistantEyebrow">Une réponse appuyée sur les sources</span></div>
             <h2 id="assistant-title" data-i18n="assistantTitle">Une question sur vos démarches ?</h2>
             <p data-i18n="assistantCopy">Posez votre question par écrit ou à la voix. Les réponses s’appuient sur le catalogue des procédures et indiquent les pièces qui restent à vérifier.</p>
-            <div class="privacy-note"><span aria-hidden="true">◈</span><span data-i18n="privacyNote"><strong>Vos données restent limitées au nécessaire.</strong> Ne saisissez pas de numéro d’identité ni d’information sensible.</span></div>
+            <div class="privacy-note"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg><span data-i18n="privacyNote"><strong>Vos données restent limitées au nécessaire.</strong> Ne saisissez pas de numéro d’identité ni d’information sensible.</span></div>
           </div>
 
           <div class="assistant-card">
@@ -445,11 +494,11 @@
               <label class="field-label" for="question" data-i18n="questionLabel">Votre question</label>
               <div class="question-wrap">
                 <input id="question" name="question" type="text" maxlength="1000" required autocomplete="off" placeholder="Ex. Quels documents dois-je préparer ?" data-i18n-placeholder="questionPlaceholder">
-                <button class="mic-button" id="mic-button" type="button" aria-label="Dicter ma question" title="Dicter ma question" data-i18n-title="dictateQuestion">🎙</button>
+                <button class="mic-button" id="mic-button" type="button" aria-label="Dicter ma question" title="Dicter ma question" data-i18n-title="dictateQuestion"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></button>
               </div>
               <div class="form-actions">
                 <span class="form-hint" id="voice-status" aria-live="polite" data-i18n="voiceHint">Votre réponse s’affichera ici.</span>
-                <button class="button button-primary" id="ask-button" type="submit"><span data-i18n="sendQuestion">Envoyer la question</span><span aria-hidden="true">→</span></button>
+                <button class="button button-primary" id="ask-button" type="submit"><span data-i18n="sendQuestion">Envoyer la question</span></button>
               </div>
               <p class="form-error" id="ask-error" role="alert" hidden></p>
             </form>
@@ -465,7 +514,7 @@
             <section class="answer-panel" id="answer-panel" aria-live="polite" aria-atomic="true" hidden>
               <div class="answer-topline">
                 <span class="answer-label" data-i18n="answerLabel">Réponse de SAHLA</span>
-                <button class="button button-secondary button-small" id="read-answer" type="button" aria-label="Lire la réponse à voix haute">🔊 <span data-i18n="readAloud">Écouter</span></button>
+                <button class="button button-secondary button-small" id="read-answer" type="button" aria-label="Lire la réponse à voix haute"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6a1.4 1.4 0 0 1-1 .4H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/></svg><span data-i18n="readAloud">Écouter</span></button>
               </div>
               <p class="answer-text" id="answer-text"></p>
               <div class="answer-meta" id="answer-meta"></div>
@@ -479,7 +528,7 @@
         <div class="container">
           <div class="workflow-heading">
             <div>
-              <span class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span><span data-flow-i18n="citizenEyebrow">Espace citoyen</span></span>
+              <span class="eyebrow"><span data-flow-i18n="citizenEyebrow">Espace citoyen</span></span>
               <h2 id="case-flow-title" data-flow-i18n="caseFlowTitle">Préparez votre dossier</h2>
               <p data-flow-i18n="caseFlowIntro">Choisissez une démarche pour commencer. Votre code de dossier reste sur cet appareil.</p>
             </div>
@@ -535,7 +584,7 @@
               </div>
               <form id="upload-form" class="upload-form">
                 <label for="document-files" class="upload-drop">
-                  <span class="upload-symbol" aria-hidden="true">＋</span>
+                  <span class="upload-symbol"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span>
                   <span data-flow-i18n="uploadLabel">Choisir ou photographier des pages</span>
                   <span class="muted" data-flow-i18n="uploadHint">PDF, JPEG, PNG ou WEBP · maximum 10 Mo par fichier</span>
                 </label>
@@ -555,7 +604,7 @@
               <div id="verdict-items" class="verdict-list" aria-live="polite"></div>
               <div id="officer-missing-list" class="missing-citizen" hidden></div>
               <div id="qr-panel" class="qr-panel" hidden>
-                <div><span class="success-mark" aria-hidden="true">✓</span><h3 data-flow-i18n="dossierReady">Votre dossier est prêt</h3><p data-flow-i18n="showAtCounter">Présentez ce QR code au guichet.</p><strong id="qr-case-code" class="case-code"></strong></div>
+                <div><span class="success-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><h3 data-flow-i18n="dossierReady">Votre dossier est prêt</h3><p data-flow-i18n="showAtCounter">Présentez ce QR code au guichet.</p><strong id="qr-case-code" class="case-code"></strong></div>
                 <canvas id="qr-canvas" width="240" height="240" aria-label="QR code du dossier"></canvas>
                 <button class="button button-primary" id="issue-qr" type="button" data-flow-i18n="showQr">Afficher mon QR code</button>
               </div>
@@ -585,7 +634,7 @@
         <div class="container">
           <div class="workflow-heading">
             <div>
-              <span class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span><span data-flow-i18n="officerEyebrow">Espace agent</span></span>
+              <span class="eyebrow"><span data-flow-i18n="officerEyebrow">Espace agent</span></span>
               <h2 id="officer-title" data-flow-i18n="officerTitle">Vérification au guichet</h2>
               <p data-flow-i18n="officerIntro">Connectez-vous pour consulter un dossier et envoyer une liste complète des pièces manquantes.</p>
             </div>
@@ -640,31 +689,31 @@
 
       <section class="container services" aria-labelledby="services-title">
         <div class="section-heading">
-          <h2 id="services-title" data-i18n="servicesTitle">Un accompagnement clair</h2>
-          <p data-i18n="servicesCopy">SAHLA vous aide à comprendre les étapes et à préparer les bonnes pièces, sans remplacer la décision de l’administration.</p>
+          <h2 id="services-title" data-i18n="servicesTitle">Ce que fait SAHLA</h2>
+          <p data-i18n="servicesCopy">SAHLA prépare le dossier avec vous. La décision reste à l’administration.</p>
         </div>
         <div class="service-grid">
           <article class="service-card">
-            <span class="service-icon" aria-hidden="true">💬</span>
-            <h3 data-i18n="serviceAskTitle">Posez vos questions</h3>
-            <p data-i18n="serviceAskCopy">Obtenez une explication dans la langue de votre choix, avec les références disponibles.</p>
+            <span class="service-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span>
+            <h3 data-i18n="serviceAskTitle">Une réponse sourcée</h3>
+            <p data-i18n="serviceAskCopy">Chaque réponse renvoie à la page officielle de la démarche. Écrivez ou parlez, en darija, en arabe ou en français.</p>
           </article>
           <article class="service-card">
-            <span class="service-icon" aria-hidden="true">📋</span>
-            <h3 data-i18n="serviceDocsTitle">Comprenez les pièces</h3>
-            <p data-i18n="serviceDocsCopy">Consultez les exigences et repérez les éléments indiqués comme restant à vérifier.</p>
+            <span class="service-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/></svg></span>
+            <h3 data-i18n="serviceDocsTitle">Des pièces vérifiées avant la file</h3>
+            <p data-i18n="serviceDocsCopy">Carte expirée, nom écrit autrement, page illisible : SAHLA le signale avant votre passage au guichet.</p>
           </article>
           <article class="service-card">
-            <span class="service-icon" aria-hidden="true">🏛️</span>
-            <h3 data-i18n="serviceCounterTitle">Gardez le contact humain</h3>
-            <p data-i18n="serviceCounterCopy">Pour une situation particulière, l’agent au guichet reste votre interlocuteur.</p>
+            <span class="service-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg></span>
+            <h3 data-i18n="serviceCounterTitle">L’agent garde la décision</h3>
+            <p data-i18n="serviceCounterCopy">SAHLA prépare, l’agent valide. Les conditions d’éligibilité sont toujours vérifiées par une personne.</p>
           </article>
         </div>
       </section>
     </main>
 
     <footer>
-      <div class="container footer-inner"><span class="footer-brand">SAHLA</span><span data-i18n="footerNote">Assistant d’information — les exigences sont issues du catalogue de procédures.</span></div>
+      <div class="container footer-inner"><span class="footer-brand">SAHLA</span><span data-i18n="footerNote">Assistant d’information. Les exigences viennent du catalogue des procédures.</span></div>
     </footer>
     <div class="sr-only" id="page-status" role="status" aria-live="polite"></div>
   </div>
@@ -676,21 +725,24 @@
       const translations = {
         fr: {
           secureNote: "Vos démarches, en toute simplicité", retry: "Réessayer", demoBanner: "Mode démo — configurez une clé Gemini pour activer l’IA en direct", backendUnavailable: "Le service est momentanément indisponible. Vérifiez la connexion au serveur puis réessayez.",
-          homeLabel: "SAHLA, accueil", languageGroupLabel: "Choisir la langue", eyebrow: "Assistant des démarches administratives", heroTitle: "Les démarches publiques,", heroAccent: "plus simples.", heroCopy: "Posez vos questions, comprenez les documents nécessaires et préparez votre dossier avec un accompagnement clair, en français, en arabe ou en darija.", askCta: "Poser une question", languageCta: "Choisir ma langue", guideLabel: "VOTRE PARCOURS", guideTitle: "Un dossier, étape par étape", stepOne: "Choisissez une démarche", stepTwo: "Vérifiez les pièces à fournir", stepThree: "Présentez votre dossier au guichet", stepsAria: "Les étapes pour préparer un dossier",
-          languageTitle: "Comment souhaitez-vous continuer ?", languageCopy: "Choisissez votre langue. Les réponses et les informations du service s’afficheront dans cette langue quand elles sont disponibles.", frenchHint: "Continuer en français", arabicHint: "متابعة باللغة العربية", darijaHint: "بالدارجة الجزائرية", assistantEyebrow: "Une réponse appuyée sur les sources", assistantTitle: "Une question sur vos démarches ?", assistantCopy: "Posez votre question par écrit ou à la voix. Les réponses s’appuient sur le catalogue des procédures et indiquent les pièces qui restent à vérifier.", privacyNote: "<strong>Vos données restent limitées au nécessaire.</strong> Ne saisissez pas de numéro d’identité ni d’information sensible.",
-          procedureLabel: "Démarche (facultatif)", allProcedures: "Toutes les démarches", questionLabel: "Votre question", questionPlaceholder: "Ex. Quels documents dois-je préparer ?", voiceHint: "Votre réponse s’affichera ici.", dictateQuestion: "Dicter ma question", sendQuestion: "Envoyer la question", answerLabel: "Réponse de SAHLA", readAloud: "Écouter", loading: "Recherche d’une réponse…", requiredQuestion: "Écrivez votre question pour continuer.", questionFailed: "Impossible d’obtenir une réponse pour le moment.", askAtCounter: "À vérifier au guichet", citation: "Élément cité", sourceUnavailable: "Source non indiquée dans le catalogue.", toVerify: "À vérifier — information non confirmée", demoLabel: "Réponse préenregistrée (démo)", demoQuestionsTitle: "Questions de démo", demoBadge: "Pré-enregistré", outOfScope: "Pour cette question, veuillez vous renseigner auprès du guichet.", servicesTitle: "Un accompagnement clair", servicesCopy: "SAHLA vous aide à comprendre les étapes et à préparer les bonnes pièces, sans remplacer la décision de l’administration.", serviceAskTitle: "Posez vos questions", serviceAskCopy: "Obtenez une explication dans la langue de votre choix, avec les références disponibles.", serviceDocsTitle: "Comprenez les pièces", serviceDocsCopy: "Consultez les exigences et repérez les éléments indiqués comme restant à vérifier.", serviceCounterTitle: "Gardez le contact humain", serviceCounterCopy: "Pour une situation particulière, l’agent au guichet reste votre interlocuteur.", footerNote: "Assistant d’information — les exigences sont issues du catalogue de procédures.", voiceUnsupported: "La saisie vocale n’est pas disponible dans ce navigateur.", voiceListening: "Je vous écoute…", voiceError: "La saisie vocale a échoué. Vous pouvez écrire votre question.", healthRetrying: "Vérification de la connexion…", proceduresUnavailable: "Impossible de charger le catalogue des démarches.", voiceRecording: "Je vous écoute… touchez à nouveau le micro pour envoyer (55 s max).", voiceSending: "Gemini écoute votre question…"
+          previewLabel: "Exemple de dossier", previewProcedure: "Dossier fiscal · DGI", previewG8: "Déclaration d’existence G n°8", previewOk: "Conforme", previewBirth: "Acte de naissance", previewVariant: "Écrit « Fatma » : l’agent vérifie au guichet", previewId: "Carte d’identité", previewExpired: "Expirée le", previewResidence: "Certificat de résidence", previewFoot: "Une pièce à remplacer avant de vous déplacer",
+          homeLabel: "SAHLA, accueil", languageGroupLabel: "Choisir la langue", eyebrow: "Démarches ANAE, DGI et CASNOS", heroTitle: "Arrivez au guichet", heroAccent: "avec un dossier complet", heroCopy: "SAHLA lit vos pièces, signale ce qui manque ou a expiré et vous répond en darija, en arabe ou en français. L’agent reçoit un dossier déjà vérifié.", askCta: "Poser une question",
+          languageTitle: "Comment souhaitez-vous continuer ?", languageCopy: "Choisissez votre langue. Les réponses et les informations du service s’afficheront dans cette langue quand elles sont disponibles.", frenchHint: "Continuer en français", arabicHint: "متابعة باللغة العربية", darijaHint: "بالدارجة الجزائرية", assistantEyebrow: "Réponses tirées des pages officielles", assistantTitle: "Une question sur vos démarches ?", assistantCopy: "Posez votre question par écrit ou à la voix. Les réponses s’appuient sur le catalogue des procédures et indiquent les pièces qui restent à vérifier.", privacyNote: "<strong>Vos données restent limitées au nécessaire.</strong> Ne saisissez pas de numéro d’identité ni d’information sensible.",
+          procedureLabel: "Démarche (facultatif)", allProcedures: "Toutes les démarches", questionLabel: "Votre question", questionPlaceholder: "Ex. Quels documents dois-je préparer ?", voiceHint: "Votre réponse s’affichera ici.", dictateQuestion: "Dicter ma question", sendQuestion: "Envoyer la question", answerLabel: "Réponse de SAHLA", readAloud: "Écouter", loading: "Recherche d’une réponse…", requiredQuestion: "Écrivez votre question pour continuer.", questionFailed: "Impossible d’obtenir une réponse pour le moment.", askAtCounter: "À vérifier au guichet", citation: "Élément cité", sourceUnavailable: "Source non indiquée dans le catalogue.", toVerify: "À vérifier — information non confirmée", demoLabel: "Réponse préenregistrée (démo)", demoQuestionsTitle: "Questions de démo", demoBadge: "Pré-enregistré", outOfScope: "Pour cette question, veuillez vous renseigner auprès du guichet.", servicesTitle: "Ce que fait SAHLA", servicesCopy: "SAHLA prépare le dossier avec vous. La décision reste à l’administration.", serviceAskTitle: "Une réponse sourcée", serviceAskCopy: "Chaque réponse renvoie à la page officielle de la démarche. Écrivez ou parlez, en darija, en arabe ou en français.", serviceDocsTitle: "Des pièces vérifiées avant la file", serviceDocsCopy: "Carte expirée, nom écrit autrement, page illisible : SAHLA le signale avant votre passage au guichet.", serviceCounterTitle: "L’agent garde la décision", serviceCounterCopy: "SAHLA prépare, l’agent valide. Les conditions d’éligibilité sont toujours vérifiées par une personne.", footerNote: "Assistant d’information. Les exigences viennent du catalogue des procédures.", voiceUnsupported: "La saisie vocale n’est pas disponible dans ce navigateur.", voiceListening: "Je vous écoute…", voiceError: "La saisie vocale a échoué. Vous pouvez écrire votre question.", healthRetrying: "Vérification de la connexion…", proceduresUnavailable: "Impossible de charger le catalogue des démarches.", voiceRecording: "Je vous écoute… touchez à nouveau le micro pour envoyer (55 s max).", voiceSending: "Gemini écoute votre question…"
         },
         ar: {
           secureNote: "إجراءاتك، ببساطة", retry: "إعادة المحاولة", demoBanner: "وضع تجريبي — أضف مفتاح Gemini لتفعيل الذكاء الاصطناعي المباشر", backendUnavailable: "الخدمة غير متاحة مؤقتًا. تحقق من الاتصال بالخادم ثم أعد المحاولة.",
-          homeLabel: "سهلة، الصفحة الرئيسية", languageGroupLabel: "اختر اللغة", eyebrow: "مساعد الإجراءات الإدارية", heroTitle: "الإجراءات الإدارية،", heroAccent: "أصبحت أسهل.", heroCopy: "اطرح أسئلتك، وتعرّف على الوثائق المطلوبة، وحضّر ملفك بمساعدة واضحة بالعربية أو الفرنسية أو الدارجة.", askCta: "اطرح سؤالًا", languageCta: "اختر لغتك", guideLabel: "خطواتك", guideTitle: "ملفك، خطوة بخطوة", stepOne: "اختر الإجراء", stepTwo: "تحقق من الوثائق المطلوبة", stepThree: "قدّم ملفك في الشباك", stepsAria: "خطوات تحضير الملف",
-          languageTitle: "كيف تريد المتابعة؟", languageCopy: "اختر لغتك. ستظهر الإجابات ومعلومات الخدمة بها عند توفرها.", frenchHint: "المتابعة بالفرنسية", arabicHint: "المتابعة باللغة العربية", darijaHint: "بالدارجة الجزائرية", assistantEyebrow: "إجابة تستند إلى المصادر", assistantTitle: "هل لديك سؤال حول إجراءاتك؟", assistantCopy: "اكتب سؤالك أو أمْلِه صوتيًا. تستند الإجابات إلى دليل الإجراءات وتوضح الوثائق التي تحتاج إلى التحقق.", privacyNote: "<strong>نطلب المعلومات الضرورية فقط.</strong> لا تُدخل رقم الهوية أو أي معلومات حساسة.",
-          procedureLabel: "الإجراء (اختياري)", allProcedures: "جميع الإجراءات", questionLabel: "سؤالك", questionPlaceholder: "مثال: ما الوثائق التي يجب تحضيرها؟", voiceHint: "ستظهر الإجابة هنا.", dictateQuestion: "أملِ سؤالك", sendQuestion: "إرسال السؤال", answerLabel: "إجابة سهلة", readAloud: "استمع", loading: "جارٍ البحث عن إجابة…", requiredQuestion: "اكتب سؤالك للمتابعة.", questionFailed: "تعذر الحصول على إجابة الآن.", askAtCounter: "يرجى الاستفسار في الشباك", citation: "المتطلب المذكور", sourceUnavailable: "لم يُذكر المصدر في الدليل.", toVerify: "يحتاج إلى التحقق — المعلومة غير مؤكدة", demoLabel: "إجابة مسجلة مسبقًا (تجريبية)", demoQuestionsTitle: "أسئلة تجريبية", demoBadge: "مسجّل مسبقًا", outOfScope: "يرجى الاستفسار في الشباك بخصوص هذا السؤال.", servicesTitle: "مرافقة واضحة", servicesCopy: "تساعدك سهلة على فهم الخطوات وتحضير الوثائق، دون أن تحل محل قرار الإدارة.", serviceAskTitle: "اطرح أسئلتك", serviceAskCopy: "احصل على شرح بلغتك مع المراجع المتاحة.", serviceDocsTitle: "تعرّف على الوثائق", serviceDocsCopy: "اطّلع على المتطلبات وما يحتاج منها إلى التحقق.", serviceCounterTitle: "الموظف يبقى إلى جانبك", serviceCounterCopy: "في الحالات الخاصة، يمكنك التواصل مع الموظف في الشباك.", footerNote: "مساعد معلومات — المتطلبات مستمدة من دليل الإجراءات.", voiceUnsupported: "الإملاء الصوتي غير متاح في هذا المتصفح.", voiceListening: "نستمع إليك…", voiceError: "تعذر الإملاء الصوتي. يمكنك كتابة سؤالك.", healthRetrying: "جارٍ التحقق من الاتصال…", proceduresUnavailable: "تعذر تحميل دليل الإجراءات.", voiceRecording: "نستمع إليك… اضغط على الميكروفون مرة أخرى للإرسال (55 ثانية كحد أقصى).", voiceSending: "Gemini يستمع إلى سؤالك…"
+          previewLabel: "مثال لملف", previewProcedure: "الملف الجبائي · DGI", previewG8: "تصريح بالوجود G رقم 8", previewOk: "مطابق", previewBirth: "شهادة الميلاد", previewVariant: "مكتوب «Fatma»: يتحقق الموظف في الشبّاك", previewId: "بطاقة التعريف", previewExpired: "انتهت صلاحيتها في", previewResidence: "شهادة الإقامة", previewFoot: "وثيقة واحدة يجب استبدالها قبل التنقل",
+          homeLabel: "سهلة، الصفحة الرئيسية", languageGroupLabel: "اختر اللغة", eyebrow: "إجراءات ANAE وDGI وCASNOS", heroTitle: "تقدّم إلى الشبّاك", heroAccent: "بملف كامل", heroCopy: "تقرأ سهلة وثائقك، وتنبّهك إلى الناقص منها أو المنتهي الصلاحية، وتجيبك بالدارجة أو العربية أو الفرنسية. ويستلم الموظف ملفًا تم التحقق منه مسبقًا.", askCta: "اطرح سؤالًا",
+          languageTitle: "كيف تريد المتابعة؟", languageCopy: "اختر لغتك. ستظهر الإجابات ومعلومات الخدمة بها عند توفرها.", frenchHint: "المتابعة بالفرنسية", arabicHint: "المتابعة باللغة العربية", darijaHint: "بالدارجة الجزائرية", assistantEyebrow: "إجابات مأخوذة من الصفحات الرسمية", assistantTitle: "هل لديك سؤال حول إجراءاتك؟", assistantCopy: "اكتب سؤالك أو أمْلِه صوتيًا. تستند الإجابات إلى دليل الإجراءات وتوضح الوثائق التي تحتاج إلى التحقق.", privacyNote: "<strong>نطلب المعلومات الضرورية فقط.</strong> لا تُدخل رقم الهوية أو أي معلومات حساسة.",
+          procedureLabel: "الإجراء (اختياري)", allProcedures: "جميع الإجراءات", questionLabel: "سؤالك", questionPlaceholder: "مثال: ما الوثائق التي يجب تحضيرها؟", voiceHint: "ستظهر الإجابة هنا.", dictateQuestion: "أملِ سؤالك", sendQuestion: "إرسال السؤال", answerLabel: "إجابة سهلة", readAloud: "استمع", loading: "جارٍ البحث عن إجابة…", requiredQuestion: "اكتب سؤالك للمتابعة.", questionFailed: "تعذر الحصول على إجابة الآن.", askAtCounter: "يرجى الاستفسار في الشباك", citation: "المتطلب المذكور", sourceUnavailable: "لم يُذكر المصدر في الدليل.", toVerify: "يحتاج إلى التحقق — المعلومة غير مؤكدة", demoLabel: "إجابة مسجلة مسبقًا (تجريبية)", demoQuestionsTitle: "أسئلة تجريبية", demoBadge: "مسجّل مسبقًا", outOfScope: "يرجى الاستفسار في الشباك بخصوص هذا السؤال.", servicesTitle: "ما تقوم به سهلة", servicesCopy: "تساعدك سهلة على تحضير الملف، ويبقى القرار للإدارة.", serviceAskTitle: "إجابة مع مصدرها", serviceAskCopy: "كل إجابة تحيل إلى الصفحة الرسمية للإجراء. اكتب أو تكلّم، بالدارجة أو العربية أو الفرنسية.", serviceDocsTitle: "وثائق مُراجَعة قبل الطابور", serviceDocsCopy: "بطاقة منتهية الصلاحية، اسم مكتوب بشكل مختلف، صفحة غير مقروءة: تنبّهك سهلة قبل ذهابك إلى الشبّاك.", serviceCounterTitle: "القرار للموظف", serviceCounterCopy: "سهلة تحضّر والموظف يصادق. شروط الأهلية يتحقق منها دائمًا شخص.", footerNote: "مساعد للإعلام. المتطلبات مأخوذة من دليل الإجراءات.", voiceUnsupported: "الإملاء الصوتي غير متاح في هذا المتصفح.", voiceListening: "نستمع إليك…", voiceError: "تعذر الإملاء الصوتي. يمكنك كتابة سؤالك.", healthRetrying: "جارٍ التحقق من الاتصال…", proceduresUnavailable: "تعذر تحميل دليل الإجراءات.", voiceRecording: "نستمع إليك… اضغط على الميكروفون مرة أخرى للإرسال (55 ثانية كحد أقصى).", voiceSending: "Gemini يستمع إلى سؤالك…"
         },
         darija: {
           secureNote: "إجراءاتك، ببساطة", retry: "عاود المحاولة", demoBanner: "وضع تجريبي — أضف مفتاح Gemini لتفعيل الذكاء الاصطناعي المباشر", backendUnavailable: "الخدمة ما راهيش متوفرة مؤقتًا. تحقق من الاتصال بالخادم وعاود المحاولة.",
-          homeLabel: "سهلة، الصفحة الرئيسية", languageGroupLabel: "اختار اللغة", eyebrow: "مساعد الإجراءات الإدارية", heroTitle: "الإجراءات الإدارية،", heroAccent: "أسهل عليك.", heroCopy: "اسقسي على الإجراءات، اعرف الوثائق اللازمة، وحضّر ملفك بمساعدة واضحة بالعربية ولا بالفرنسية ولا بالدارجة.", askCta: "اسقسي سؤال", languageCta: "اختار لغتك", guideLabel: "المراحل تاعك", guideTitle: "ملفك، مرحلة بمرحلة", stepOne: "اختار الإجراء", stepTwo: "شوف الوثائق اللازمة", stepThree: "دي ملفك للشباك", stepsAria: "مراحل تحضير الملف",
-          languageTitle: "كيفاش تحب تكمل؟", languageCopy: "اختار لغتك. الإجابات ومعلومات الخدمة يبانولك بهاد اللغة كي تكون متوفرة.", frenchHint: "كمل بالفرنسية", arabicHint: "كمل بالعربية", darijaHint: "بالدارجة الجزائرية", assistantEyebrow: "إجابة مبنية على المصادر", assistantTitle: "عندك سؤال على الإجراءات؟", assistantCopy: "اكتب سؤالك ولا قولُه بالصوت. الإجابات تعتمد على دليل الإجراءات وتبيّن الوثائق اللي لازم تتأكد منها.", privacyNote: "<strong>نطلبو غير المعلومات الضرورية.</strong> ما تكتبش رقم بطاقة الهوية ولا معلومات حساسة.",
-          procedureLabel: "الإجراء (اختياري)", allProcedures: "كامل الإجراءات", questionLabel: "سؤالك", questionPlaceholder: "مثال: واش من وثائق لازم نحضّر؟", voiceHint: "الإجابة تبان هنا.", dictateQuestion: "قول سؤالك بالصوت", sendQuestion: "ابعث السؤال", answerLabel: "إجابة سهلة", readAloud: "اسمع", loading: "نقلبو على إجابة…", requiredQuestion: "اكتب سؤالك باش تكمل.", questionFailed: "ما قدرناش نجيبو إجابة درك.", askAtCounter: "اسقسي في الشباك", citation: "الوثيقة المذكورة", sourceUnavailable: "المصدر ما راهوش مذكور في الدليل.", toVerify: "لازم التأكد — المعلومة مازالت مش مؤكدة", demoLabel: "إجابة مسجلة من قبل (تجريبية)", demoQuestionsTitle: "أسئلة تجريبية", demoBadge: "مسجلة من قبل", outOfScope: "على هاد السؤال، اسقسي في الشباك.", servicesTitle: "مرافقة واضحة", servicesCopy: "سهلة تعاونك تفهم المراحل وتحضّر الوثائق، بصح القرار يبقى عند الإدارة.", serviceAskTitle: "اسقسي على واش تحب", serviceAskCopy: "خُذ شرح بلغتك ومعاه المراجع المتوفرة.", serviceDocsTitle: "افهم الوثائق", serviceDocsCopy: "شوف المتطلبات واعرف واش لازم تتأكد منه.", serviceCounterTitle: "الموظف ديما موجود", serviceCounterCopy: "إذا كانت حالتك خاصة، الموظف في الشباك يقدر يعاونك.", footerNote: "مساعد معلومات — المتطلبات جاية من دليل الإجراءات.", voiceUnsupported: "الإملاء بالصوت ما راهوش متوفر في هاد المتصفح.", voiceListening: "راني نسمعلك…", voiceError: "ما قدرناش نكتبو بالصوت. تقدر تكتب سؤالك.", healthRetrying: "نتحققو من الاتصال…", proceduresUnavailable: "ما قدرناش نحملو دليل الإجراءات.", voiceRecording: "راني نسمعلك… اضغط على الميكرو مرة أخرى باش تبعث (55 ثانية على الأكثر).", voiceSending: "Gemini راه يسمع سؤالك…"
+          previewLabel: "مثال تاع ملف", previewProcedure: "الملف الجبائي · DGI", previewG8: "تصريح بالوجود G رقم 8", previewOk: "مطابق", previewBirth: "شهادة الميلاد", previewVariant: "مكتوب «Fatma»: الموظف يتحقق في الشبّاك", previewId: "كارطة التعريف", previewExpired: "فاتت صلاحيتها في", previewResidence: "شهادة الإقامة", previewFoot: "وثيقة وحدة لازم تبدلها قبل ما تروح",
+          homeLabel: "سهلة، الصفحة الرئيسية", languageGroupLabel: "اختار اللغة", eyebrow: "إجراءات ANAE وDGI وCASNOS", heroTitle: "روح للشبّاك", heroAccent: "بملف كامل", heroCopy: "سهلة تقرا الوراق تاعك، تقولك واش ناقص ولا واش فاتت صلاحيتو، وتجاوبك بالدارجة ولا بالعربية ولا بالفرنسية. والموظف يلقى الملف مراجَع من قبل.", askCta: "اسقسي سؤال",
+          languageTitle: "كيفاش تحب تكمل؟", languageCopy: "اختار لغتك. الإجابات ومعلومات الخدمة يبانولك بهاد اللغة كي تكون متوفرة.", frenchHint: "كمل بالفرنسية", arabicHint: "كمل بالعربية", darijaHint: "بالدارجة الجزائرية", assistantEyebrow: "إجابات من الصفحات الرسمية", assistantTitle: "عندك سؤال على الإجراءات؟", assistantCopy: "اكتب سؤالك ولا قولُه بالصوت. الإجابات تعتمد على دليل الإجراءات وتبيّن الوثائق اللي لازم تتأكد منها.", privacyNote: "<strong>نطلبو غير المعلومات الضرورية.</strong> ما تكتبش رقم بطاقة الهوية ولا معلومات حساسة.",
+          procedureLabel: "الإجراء (اختياري)", allProcedures: "كامل الإجراءات", questionLabel: "سؤالك", questionPlaceholder: "مثال: واش من وثائق لازم نحضّر؟", voiceHint: "الإجابة تبان هنا.", dictateQuestion: "قول سؤالك بالصوت", sendQuestion: "ابعث السؤال", answerLabel: "إجابة سهلة", readAloud: "اسمع", loading: "نقلبو على إجابة…", requiredQuestion: "اكتب سؤالك باش تكمل.", questionFailed: "ما قدرناش نجيبو إجابة درك.", askAtCounter: "اسقسي في الشباك", citation: "الوثيقة المذكورة", sourceUnavailable: "المصدر ما راهوش مذكور في الدليل.", toVerify: "لازم التأكد — المعلومة مازالت مش مؤكدة", demoLabel: "إجابة مسجلة من قبل (تجريبية)", demoQuestionsTitle: "أسئلة تجريبية", demoBadge: "مسجلة من قبل", outOfScope: "على هاد السؤال، اسقسي في الشباك.", servicesTitle: "واش تدير سهلة", servicesCopy: "سهلة تعاونك تحضّر الملف، والقرار يبقى للإدارة.", serviceAskTitle: "إجابة بالمصدر تاعها", serviceAskCopy: "كل إجابة تبيّنلك الصفحة الرسمية تاع الإجراء. اكتب ولا هدر، بالدارجة ولا بالعربية ولا بالفرنسية.", serviceDocsTitle: "الوراق مراجعة قبل الصف", serviceDocsCopy: "كارطة فاتت صلاحيتها، اسم مكتوب بطريقة أخرى، صفحة ما تتقراش: سهلة تقولهالك قبل ما تروح للشبّاك.", serviceCounterTitle: "القرار عند الموظف", serviceCounterCopy: "سهلة تحضّر والموظف يصادق. شروط الأهلية ديما يتحقق منها شخص.", footerNote: "مساعد للمعلومات. المتطلبات جاية من دليل الإجراءات.", voiceUnsupported: "الإملاء بالصوت ما راهوش متوفر في هاد المتصفح.", voiceListening: "راني نسمعلك…", voiceError: "ما قدرناش نكتبو بالصوت. تقدر تكتب سؤالك.", healthRetrying: "نتحققو من الاتصال…", proceduresUnavailable: "ما قدرناش نحملو دليل الإجراءات.", voiceRecording: "راني نسمعلك… اضغط على الميكرو مرة أخرى باش تبعث (55 ثانية على الأكثر).", voiceSending: "Gemini راه يسمع سؤالك…"
         }
       };
 
@@ -724,7 +776,7 @@
         if (!supportedLanguages.includes(nextLanguage)) return;
         language = nextLanguage;
         const isArabic = nextLanguage !== "fr";
-        const langName = nextLanguage === "fr" ? "fr" : "ar";
+        const langName = nextLanguage === "fr" ? "fr" : nextLanguage === "darija" ? "ar-DZ" : "ar";
         document.documentElement.lang = langName;
         document.documentElement.dir = isArabic ? "rtl" : "ltr";
         document.title = nextLanguage === "fr" ? "SAHLA — Vos démarches, plus simplement" : "سهلة — إجراءاتك، ببساطة";

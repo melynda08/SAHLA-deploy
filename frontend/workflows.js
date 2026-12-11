@@ -251,10 +251,10 @@
   }
 
   const verdictLabels = {
-    ok: ["✓", "resultOk"], missing: ["!", "resultMissing"], expired: ["◷", "resultExpired"],
-    too_old: ["⌛", "resultTooOld"], unreadable: ["▧", "resultUnreadable"],
-    needs_human_check: ["⚠", "resultHuman"]
+    ok: "resultOk", missing: "resultMissing", expired: "resultExpired",
+    too_old: "resultTooOld", unreadable: "resultUnreadable", needs_human_check: "resultHuman"
   };
+  const verdictLabel = (result) => t(verdictLabels[result] || "awaitingAnalysis");
 
   function renderChecklist() {
     const list = $("#requirement-checklist");
@@ -271,12 +271,11 @@
       left.append(label, detail);
       const meta = newNode("div", "checklist-meta");
       if (requirement.status === "to_verify") {
-        meta.append(newNode("span", "status-tag warning", "⚠ " + t("toVerify")));
+        meta.append(newNode("span", "status-tag warning", t("toVerify")));
       }
       const verdictItem = byId.get(requirement.id);
       if (verdictItem) {
-        const definition = verdictLabels[verdictItem.result] || ["•", "awaitingAnalysis"];
-        meta.append(newNode("span", "status-tag " + statusClass(verdictItem.result), definition[0] + " " + t(definition[1])));
+        meta.append(newNode("span", "status-tag " + statusClass(verdictItem.result), verdictLabel(verdictItem.result)));
       } else {
         meta.append(newNode("span", "status-tag", finalized ? t("awaitingAnalysis") : t("pendingCheck")));
       }
@@ -413,12 +412,11 @@
     list.append(banner);
     verdict.items.forEach((item) => {
       const row = newNode("article", "verdict-item");
-      const definition = verdictLabels[item.result] || ["•", "awaitingAnalysis"];
-      const icon = newNode("span", "state-tag " + statusClass(item.result), definition[0] + " " + t(definition[1]));
+      const icon = newNode("span", "state-tag " + statusClass(item.result), verdictLabel(item.result));
       const content = newNode("div", "verdict-message");
       const requirement = activeProcedure && (activeProcedure.requirements || []).find((entry) => entry.id === item.requirement_id);
       if (requirement) content.append(newNode("strong", "verdict-requirement", localize(requirement.label) || requirement.document_type), document.createElement("br"));
-      content.append(document.createTextNode(localize(item.message) || t(definition[1])));
+      content.append(document.createTextNode(localize(item.message) || verdictLabel(item.result)));
       row.append(icon, content);
       list.append(row);
     });
@@ -602,7 +600,7 @@
   function renderSelectedFiles() {
     const list = $("#selected-files");
     list.replaceChildren();
-    selectedFiles.forEach((file) => list.append(newNode("span", "file-chip", "▧ " + file.name)));
+    selectedFiles.forEach((file) => list.append(newNode("span", "file-chip", file.name)));
     if (selectedFiles.length) list.append(newNode("span", "file-chip", selectedFiles.length + " " + t("selectingFiles")));
     $("#upload-submit").disabled = selectedFiles.length === 0;
   }
@@ -1141,8 +1139,7 @@
       if (verdict && verdict.result === "needs_human_check") row.classList.add("needs-human");
       row.append(newNode("strong", "", localize(requirement.label) || requirement.document_type));
       if (verdict) {
-        const definition = verdictLabels[verdict.result] || ["•", "awaitingAnalysis"];
-        row.append(newNode("div", "status-tag " + statusClass(verdict.result), definition[0] + " " + t(definition[1])));
+        row.append(newNode("div", "status-tag " + statusClass(verdict.result), verdictLabel(verdict.result)));
         if (verdict.result === "needs_human_check") {
           const reasons = newNode("ul", "reason-list");
           verdict.reasons.forEach((reason) => reasons.append(newNode("li", "", mapReason(reason))));
