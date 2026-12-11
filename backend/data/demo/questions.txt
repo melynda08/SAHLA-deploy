@@ -1,0 +1,4 @@
+# Demo questions recorded by scripts/ai_record_demo.py (one per line). Edit with the team.
+wach lazem bach ndir auto-entrepreneur?
+واش لازم باش ندير أوطو أونتروبرونور؟
+Quels documents faut-il pour s'inscrire comme auto-entrepreneur ?

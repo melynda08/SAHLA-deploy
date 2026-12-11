@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAHLA – AI test page</title>
+<style>
+  :root { --g:#006233; --gs:#e8f3ec; --r:#c8102e; --ink:#17201b; --mute:#5a6a60; --line:#d3dfd7; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:#f6f8f7; }
+  header { background:var(--g); color:#fff; padding:18px 24px; }
+  header h1 { margin:0; font-size:22px; }
+  header p { margin:4px 0 0; opacity:.85; font-size:14px; }
+  main { max-width:900px; margin:0 auto; padding:20px 16px 60px; display:grid; gap:18px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px; }
+  h2 { margin:0 0 12px; font-size:17px; color:var(--g); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  textarea, input, select { font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:8px; }
+  textarea { width:100%; min-height:70px; resize:vertical; }
+  button { font:inherit; font-weight:600; padding:10px 16px; border-radius:8px; border:0; cursor:pointer; background:var(--g); color:#fff; min-height:44px; }
+  button.secondary { background:var(--gs); color:var(--g); }
+  button:disabled { opacity:.5; cursor:wait; }
+  #mic { width:64px; height:64px; border-radius:50%; font-size:26px; padding:0; }
+  #mic.rec { background:var(--r); animation:pulse 1s infinite; }
+  @keyframes pulse { 50% { transform:scale(1.08); } }
+  .answer { font-size:20px; line-height:1.7; white-space:pre-line; padding:14px; border-radius:10px; background:var(--gs); margin-top:12px; }
+  .answer[dir=rtl] { text-align:right; }
+  .transcript { color:var(--mute); margin-top:10px; }
+  .meta { font-size:13px; color:var(--mute); margin-top:8px; }
+  .tag { display:inline-block; padding:2px 8px; border-radius:6px; background:#fff; border:1px solid var(--line); margin:2px 4px 2px 0; font-size:13px; }
+  .oos { border-left:4px solid var(--r); }
+  .err { color:var(--r); margin-top:10px; white-space:pre-wrap; }
+  .hint { font-size:13px; color:var(--mute); }
+  .banner { background:#fff4d6; border:1px solid #f0d48a; padding:10px 14px; border-radius:8px; font-size:14px; }
+  .tr div { margin-top:8px; padding:10px; background:var(--gs); border-radius:8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>SAHLA – AI test page</h1>
+  <p>Dev tool to test the assistant (P2). Not the real app screens.</p>
+</header>
+<main>
+  <div id="info" class="banner">Loading…</div>
+
+  <section class="card">
+    <h2>1. Ask by voice 🎤</h2>
+    <div class="row">
+      <button id="mic" title="Click to start, click again to stop">🎤</button>
+      <span id="micState" class="hint">Click, speak in Darija (max 60 s), click again to send.</span>
+    </div>
+    <div id="voiceOut"></div>
+  </section>
+
+  <section class="card">
+    <h2>2. Ask by text</h2>
+    <textarea id="q" placeholder="wach lazem bach ndir had la procédure?">wach lazem bach ndir had la procédure?</textarea>
+    <div class="row" style="margin-top:10px">
+      <select id="lang">
+        <option value="">Answer in the question's language</option>
+        <option value="darija">Force Darija</option>
+        <option value="ar">Force Arabic</option>
+        <option value="fr">Force French</option>
+      </select>
+      <button id="askBtn">Ask</button>
+    </div>
+    <div class="row" style="margin-top:10px" id="examples"></div>
+    <div id="textOut"></div>
+  </section>
+
+  <section class="card">
+    <h2>3. Officer note translation (French → Arabic / Darija)</h2>
+    <textarea id="note">Il manque le Document fictif A. Revenez avant le 20/12/2026 avec 2 copies.</textarea>
+    <div class="row" style="margin-top:10px"><button id="trBtn">Translate</button></div>
+    <div id="trOut" class="tr"></div>
+  </section>
+</main>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  fetch("/info").then(r => r.json()).then(i => {
+    $("info").innerHTML = (i.live ? "✅ Live AI" : "⚠️ No API key: demo mode")
+      + ` · model <b>${esc(i.model)}</b> (thinking: ${esc(i.thinking || "default")})`
+      + ` · catalog: ${esc(i.catalog.join(", "))}`
+      + (i.fictional_catalog ? " · <b>fictional test catalog</b> (real lists come from Person 6)" : "");
+  });
+
+  const examples = ["wach lazem bach ndir had la procédure?", "واش هي الوثائق اللي لازمني؟", "Quels documents faut-il ?", "kifach ndir passeport?", "wach dossier ta3i yetqbel?"];
+  $("examples").innerHTML = examples.map(e => `<button class="secondary" data-q="${esc(e)}">${esc(e)}</button>`).join("");
+  $("examples").addEventListener("click", e => { const q = e.target.dataset.q; if (q) { $("q").value = q; ask(); } });
+
+  function speak(text, lang) {
+    if (!("speechSynthesis" in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const want = lang === "fr" ? "fr" : "ar";
+    const voice = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith(want));
+    if (voice) u.voice = voice;
+    u.lang = want === "fr" ? "fr-FR" : "ar";
+    speechSynthesis.speak(u);
+  }
+
+  function render(target, a) {
+    if (a.error) {
+      $(target).innerHTML = `<div class="err">Error: ${esc(a.error.code)} – ${esc(a.error.message?.fr)}${a.detail ? "\n" + esc(a.detail) : ""}</div>`;
+      return;
+    }
+    const rtl = a.answer_language !== "fr";
+    $(target).innerHTML =
+      (a.transcript ? `<div class="transcript">You said: <span dir="auto">${esc(a.transcript)}</span></div>` : "")
+      + `<div class="answer ${a.out_of_scope ? "oos" : ""}" dir="${rtl ? "rtl" : "ltr"}">${esc(a.answer)}</div>`
+      + `<div class="row" style="margin-top:8px"><button class="secondary speak">🔊 Read aloud</button></div>`
+      + `<div class="meta">language: <b>${esc(a.answer_language)}</b> · out of scope: <b>${a.out_of_scope}</b> · ${a.seconds}s<br>`
+      + `cited: ${(a.cited_requirement_ids || []).map(c => `<span class="tag">${esc(c)}</span>`).join("") || "none"}</div>`;
+    $(target).querySelector(".speak").onclick = () => speak(a.answer, a.answer_language);
+    speak(a.answer, a.answer_language);
+  }
+
+  async function post(url, body, isForm) {
+    const r = await fetch(url, isForm ? { method: "POST", body } :
+      { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    return r.json();
+  }
+
+  async function ask() {
+    $("askBtn").disabled = true; $("textOut").innerHTML = '<div class="meta">Thinking…</div>';
+    try { render("textOut", await post("/ask", { question: $("q").value, language_hint: $("lang").value || null })); }
+    catch (e) { $("textOut").innerHTML = `<div class="err">${esc(e)}</div>`; }
+    $("askBtn").disabled = false;
+  }
+  $("askBtn").onclick = ask;
+
+  $("trBtn").onclick = async () => {
+    $("trBtn").disabled = true; $("trOut").innerHTML = '<div class="meta">Translating…</div>';
+    const t = await post("/translate", { note: $("note").value });
+    $("trOut").innerHTML = t.error ? `<div class="err">${esc(t.error.code)}</div>` :
+      `<div>🇫🇷 ${esc(t.fr)}</div><div dir="rtl">العربية: ${esc(t.ar)}</div><div dir="rtl">الدارجة: ${esc(t.darija)}</div><div class="meta">${t.seconds}s</div>`;
+    $("trBtn").disabled = false;
+  };
+
+  // ---- voice recording ----
+  let rec = null, chunks = [], timer = null;
+  const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
+
+  $("mic").onclick = async () => {
+    if (rec && rec.state === "recording") { rec.stop(); return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+      chunks = [];
+      rec.ondataavailable = e => chunks.push(e.data);
+      rec.onstop = async () => {
+        clearTimeout(timer);
+        stream.getTracks().forEach(t => t.stop());
+        $("mic").classList.remove("rec");
+        const type = (rec.mimeType || mime || "audio/webm").split(";")[0];
+        const blob = new Blob(chunks, { type });
+        $("micState").textContent = `Sending ${(blob.size / 1024).toFixed(0)} KB…`;
+        const form = new FormData();
+        form.append("audio", new File([blob], "question." + (type.split("/")[1] || "webm"), { type }));
+        form.append("language_hint", $("lang").value);
+        try { render("voiceOut", await post("/ask-audio", form, true)); }
+        catch (e) { $("voiceOut").innerHTML = `<div class="err">${esc(e)}</div>`; }
+        $("micState").textContent = "Click, speak in Darija (max 60 s), click again to send.";
+      };
+      rec.start();
+      $("mic").classList.add("rec");
+      $("micState").textContent = "Recording… click again to send.";
+      timer = setTimeout(() => rec.state === "recording" && rec.stop(), 60000);
+    } catch (e) {
+      $("micState").textContent = "Mic not available: " + e.message + " (open http://localhost:8001 and allow the microphone)";
+    }
+  };
+}
+</script>
+</body>
+</html>
