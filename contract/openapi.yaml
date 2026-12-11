@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: SAHLA API
-  version: 1.0.0
+  version: 1.0.1
   description: |
     Contract between the SAHLA backend and frontend. This file is the source of truth.
     Any change goes through the process in contract/README.md.
@@ -86,6 +86,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/AssistantAnswer" }
         "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/DemoLiveUnavailable" }
         "502": { $ref: "#/components/responses/AiError" }
         "504": { $ref: "#/components/responses/AiTimeout" }
 
@@ -116,9 +117,50 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/AssistantAnswer" }
         "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/DemoLiveUnavailable" }
         "413": { $ref: "#/components/responses/TooLarge" }
         "502": { $ref: "#/components/responses/AiError" }
         "504": { $ref: "#/components/responses/AiTimeout" }
+
+  /demo/questions:
+    get:
+      tags: [assistant]
+      operationId: listDemoQuestions
+      summary: |
+        List the demo questions: real voice questions recorded by the team, whose answers were
+        pre-recorded from a real Gemini call. Shown in demo mode, or as a fallback when the network fails.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/DemoQuestion" }
+
+  /assistant/ask-demo:
+    post:
+      tags: [assistant]
+      operationId: askDemoQuestion
+      summary: |
+        Return the pre-recorded answer to a demo question (demo = true, transcript filled). Never calls
+        the AI, so it works offline, in demo mode and in live mode.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [demo_question_id]
+              properties:
+                demo_question_id: { type: string, examples: ["demo-q-auto-entrepreneur-darija"] }
+      responses:
+        "200":
+          description: Pre-recorded answer, with the transcript of the recorded question
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AssistantAnswer" }
+        "404": { $ref: "#/components/responses/NotFound" }
 
   /tts:
     post:
@@ -544,6 +586,13 @@ components:
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
+    DemoLiveUnavailable:
+      description: |
+        Demo mode: live AI is unavailable (error.code = demo_mode_live_unavailable).
+        The frontend offers the demo questions (GET /demo/questions) instead.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
 
   schemas:
     Language:
@@ -670,7 +719,7 @@ components:
           type: boolean
           description: true when the catalog has no answer; the answer then suggests asking at the counter
         audio_url: { type: [string, "null"], description: "Relative URL to GET /audio/{id}; null → use speechSynthesis" }
-        demo: { type: boolean, description: "true when the answer is pre-recorded (demo mode)" }
+        demo: { type: boolean, description: "true when the answer is pre-recorded (demo mode or /assistant/ask-demo). The UI shows a 'pre-recorded' badge." }
       examples:
         - transcript: "واش لازم باش ندير أوطو أونتروبرونور؟"
           answer: "باش تسجل أوطو أونتروبرونور لازمك هاد الوثائق: ..."
@@ -790,6 +839,17 @@ components:
         label: { $ref: "#/components/schemas/LocalizedText" }
         thumbnail_url: { type: string }
 
+    DemoQuestion:
+      type: object
+      required: [id, language, transcript]
+      properties:
+        id: { type: string, examples: ["demo-q-auto-entrepreneur-darija"] }
+        language: { $ref: "#/components/schemas/Language" }
+        transcript:
+          type: string
+          description: What was said in the recorded voice question. Shown on the button and as subtitles.
+          examples: ["واش لازم باش ندير أوطو أونتروبرونور؟"]
+
     Confidence:
       type: string
       enum: [high, medium, low]
@@ -831,11 +891,16 @@ components:
       type: string
       enum:
         - name_mismatch
+        - name_variant
         - date_unparseable
         - required_field_missing
         - low_confidence
         - duplicate_document
         - requirement_to_verify
+      description: |
+        name_variant: the name on the document matches a case name only through a known spelling or
+        transliteration variant (e.g. "Fatma" vs "Fatima"). name_mismatch: it does not match at all.
+        Both give needs_human_check: never blocking, always shown to the officer.
 
     VerdictItem:
       type: object

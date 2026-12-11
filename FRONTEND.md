@@ -26,6 +26,9 @@ NEXT_PUBLIC_API_BASE_URL=http://localhost:4010          # Prism mock
 2. **Ask** — big mic button (push to talk) + text field. Shows the transcript and the answer as subtitles,
    plays `audio_url` (fallback `speechSynthesis`), and shows the cited requirements as cards with their
    source and a "to verify" badge when `status = to_verify`. `out_of_scope` → "Ask at the counter" card.
+   **Demo questions**: in demo mode, or after a 409 / 502 / 504 on a question, show them as big buttons
+   (`GET /demo/questions` → `POST /assistant/ask-demo`). Their answers always show a "pre-recorded" badge
+   (`demo: true`).
 3. **Choose procedure** → **Start my file** (name in Latin, optional Arabic) → `POST /cases`.
    Store `case_code` + `case_token` in localStorage; send `X-Case-Token` on every case call.
 4. **My documents**
@@ -52,7 +55,8 @@ NEXT_PUBLIC_API_BASE_URL=http://localhost:4010          # Prism mock
 2. **Scan** — camera QR scan of `SAHLA:<case_code>` or manual code entry.
 3. **Case view** (`GET /officer/cases/{code}`): two columns
    - left: requirements with sources; right: the documents, extracted fields, dates, verdict per item;
-   - `needs_human_check` items highlighted with their reasons in plain words.
+   - `needs_human_check` items highlighted with their reasons in plain words (e.g. `name_variant` →
+     "the name is spelled differently on this paper: Fatma / Fatima").
 4. Actions: **Validate** (`POST /validate`) or **Send missing list** (select requirements + free text +
    note in French → preview → `POST /missing-list`).
 
@@ -68,7 +72,8 @@ NEXT_PUBLIC_API_BASE_URL=http://localhost:4010          # Prism mock
 - Every screen has loading, empty and error states. Errors show `error.message` in the chosen language;
   Retry only when `retryable`.
 - Demo mode: banner from `GET /health` (`demo_mode`) — "Demo mode — pre-recorded AI responses".
-  On 409 `demo_mode_live_unavailable`, show that message and offer the demo documents.
+  On 409 `demo_mode_live_unavailable`, show that message and offer the demo documents (My documents) or the
+  demo questions (Ask).
 - Weak network: per-file progress and Retry; never lose already uploaded documents.
 
 ## 6. Design

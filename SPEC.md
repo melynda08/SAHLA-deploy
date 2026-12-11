@@ -81,8 +81,8 @@ legal advice, any decision on eligibility.
 1. **The AI reads and explains; the code decides.** The AI extracts what is written on documents and
    understands the citizen's question. Whether a file is complete is computed by deterministic code from
    the configuration.
-2. **Never guess.** Unreadable document, ambiguous date, name that doesn't match after normalization →
-   `needs_human_check`, shown to the officer. Never silently accepted, never silently rejected.
+2. **Never guess.** Unreadable document, ambiguous date, name that isn't an exact match after normalization
+   (even a known variant like "Fatma" / "Fatima") → `needs_human_check`, shown to the officer. Never silently accepted, never silently rejected.
 3. **Honest about data.** Simulated or unverified data is labeled in the UI and in the code.
 4. **Accessible by default.** Everything spoken is also written; everything written can be read aloud.
 5. **Data minimization.** ID numbers are never stored; document images are deleted after the case is closed
@@ -101,15 +101,19 @@ legal advice, any decision on eligibility.
   "Demo mode — pre-recorded AI responses".
 - Demo documents (fictional citizen, watermarked "SPECIMEN — DEMO") live on the server with IDs and are attached
   to a case by ID. Their AI responses are pre-recorded from a real Gemini call (`make demo-record`).
-- In demo mode, a user's own file or voice question returns "Live AI analysis unavailable in demo mode",
-  never a verdict.
+- In demo mode, every live AI call (a user's own file, a text or a voice question) returns "Live AI analysis
+  unavailable in demo mode", never a verdict or an invented answer. The UI then offers the demo documents and
+  the **demo questions**.
+- Demo questions: real Darija voice questions recorded by the team. Their answers are pre-recorded from a
+  real Gemini call (`make demo-record`) and always shown with a "pre-recorded" label. They also work outside
+  demo mode, as a fallback if the network fails during the pitch.
 
 ## 8. Demo scenario (3 minutes)
 
 1. Kiosk, Darija voice: "wach lazem bach ndir auto-entrepreneur?" → the list appears, spoken and subtitled,
-   with sources.
+   with sources. If the network fails: the same question from the demo questions, labeled "pre-recorded".
 2. Citizen photographs 4 documents → verdict: one document **expired**, the name is written "Fatma" on one
-   paper and "Fatima" on another → flagged for the officer, not blocking.
+   paper and "Fatima" on another → flagged for the officer as a name variant (`name_variant`), not blocking.
 3. Citizen replaces the expired document → "Dossier wajed" → QR code.
 4. Officer scans the QR code → sees the checked file, the official requirement list with sources, and the
    name flag → validates.

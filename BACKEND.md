@@ -38,7 +38,9 @@ backend/
     procedures/*.json       # official requirements (see SPEC.md §4)
     deadlines/*.json        # P1
     demo/documents/<id>/    # fictional, watermarked demo files
-    demo/responses/<id>.json# recorded Gemini responses
+    demo/questions/<id>.*   # real Darija voice questions recorded by the team
+    demo/responses/<id>.json# recorded Gemini responses (demo documents and demo questions)
+    demo/audio/             # recorded TTS audio of the demo answers
   scripts/
     demo_record.py          # re-record demo responses with a real Gemini call
     seed.py                 # officer demo accounts
@@ -93,7 +95,8 @@ For each requirement of the procedure, compute a `VerdictItem`:
    - a required date can't be parsed (`date_unparseable`) — **never `expired`/`too_old` on a guess**;
    - a `required_fields` key is missing while the document is readable (`required_field_missing`);
    - `confidence` is `low` (`low_confidence`);
-   - the name doesn't match the case name after normalization (`name_mismatch`);
+   - the name matches a case name only through the variant table, e.g. "Fatma" vs "Fatima" (`name_variant`);
+   - the name doesn't match the case name at all (`name_mismatch`);
    - the requirement itself is `to_verify` (`requirement_to_verify`).
 6. Otherwise `ok`.
 - `complete` = no `missing` / `expired` / `too_old` / `unreadable` on a required item, and
@@ -101,10 +104,17 @@ For each requirement of the procedure, compute a `VerdictItem`:
 - **Dates** (`dates.py`): DD/MM/YYYY assumption; separators `/ - .`; 2- and 4-digit years; Arabic-Indic
   digits; French month names and Algerian Arabic month names (جانفي، فيفري، مارس، أفريل، ماي، جوان، جويلية،
   أوت، سبتمبر، أكتوبر، نوفمبر، ديسمبر). Partial, unparseable or future issue date → `None`.
-- **Names** (`names.py`): lowercase, remove accents and punctuation, collapse spaces, token-set comparison
-  (order-independent), Arabic ↔ Latin transliteration table for common variants (Fatima/Fatma/فاطمة,
-  Benali/Ben Ali/بن علي, Mohamed/Mohammed/Mouhamed/محمد…). Compare against both `citizen_name_latin` and
-  `citizen_name_arabic`. Any non-match → `needs_human_check` with `name_mismatch`.
+- **Names** (`names.py`): normalize (lowercase, remove accents and punctuation, collapse spaces), then
+  compare as token sets (order-independent) against both `citizen_name_latin` and `citizen_name_arabic`.
+  Three outcomes:
+  1. exact match with one of the case names after normalization → no reason;
+  2. match only through the Arabic ↔ Latin variant table (Fatima/Fatma/فاطمة, Benali/Ben Ali/بن علي,
+     Mohamed/Mohammed/Mouhamed/محمد…) → `needs_human_check` with `name_variant`. Two spellings of the same
+     name on official papers is exactly what gets a file refused at the counter, so the officer must see it;
+  3. no match → `needs_human_check` with `name_mismatch`.
+
+  Neither is blocking. If the citizen gave no Arabic name, an Arabic-only document can only match through
+  the table → `name_variant`: the "Start my file" screen should encourage entering the Arabic name.
 - Every `VerdictItem.message` is a `LocalizedText` built from templates in `rules/messages.py`
   (fr, ar, darija). No AI involved.
 
@@ -127,10 +137,15 @@ For each requirement of the procedure, compute a `VerdictItem`:
 ## 8. Demo mode
 - `GET /demo/documents` lists bundled demo documents. `POST /cases/{code}/documents/demo` attaches one by ID.
 - In demo mode, analyzing a demo document returns its recorded response from `data/demo/responses/<id>.json`;
-  analyzing a user file or a voice question returns 409 `demo_mode_live_unavailable`. Responses carry
-  `demo: true` where the contract has the field.
-- `scripts/demo_record.py` runs the real extraction / assistant calls on the demo documents and questions
-  and saves the responses with the model name and date.
+  analyzing a user file, a text question (`/assistant/ask`) or a voice question (`/assistant/ask-audio`)
+  returns 409 `demo_mode_live_unavailable`. Responses carry `demo: true` where the contract has the field.
+- **Demo questions**: `GET /demo/questions` lists them; `POST /assistant/ask-demo` returns the recorded
+  `AssistantAnswer` (`transcript` filled, `demo: true`) from `data/demo/responses/<id>.json`. It never calls
+  Gemini, so it works offline, in demo mode and in live mode. `audio_url` points to the recorded TTS audio
+  (served by `GET /audio/{id}` from `data/demo/audio/`), or is `null` if none was recorded.
+- `scripts/demo_record.py` runs the real calls and saves the responses with the model name and date:
+  extraction on each demo document; `ask-audio` on each recorded voice question in `data/demo/questions/`,
+  plus TTS of the answer if `GEMINI_TTS_MODEL` is set.
 - Demo documents: fictional citizen "Fatima Benali / فاطمة بن علي", fictional authority, every page
   watermarked "SPECIMEN — DEMO". Include one expired document and one with the name written "Fatma Benali".
 
@@ -140,11 +155,13 @@ For each requirement of the procedure, compute a `VerdictItem`:
 
 ## 10. Tests (pytest) — required before "ready"
 - `rules/`: every `VerdictResult`, every reason code, date parsing cases (incl. Arabic-Indic digits and
-  Algerian month names, partial and future dates), name matching (variants match, different names flag).
+  Algerian month names, partial and future dates), name matching (exact match → no reason; known variant
+  such as "Fatma" vs "Fatima" → `name_variant`; different names → `name_mismatch`).
 - Files: wrong type, fake extension, too large, too many, corrupted PDF, encrypted PDF.
 - AI client: timeout, 429 then success, invalid JSON then retry, invalid twice → 502.
 - Assistant: unknown `cited_requirement_ids` removed; empty catalog match → `out_of_scope`.
-- Demo mode: demo doc → recorded response; user file → 409; no API key → demo mode on.
+- Demo mode: demo doc → recorded response; demo question → recorded answer with `demo: true`, also with
+  the network off; user file, text or voice question → 409; no API key → demo mode on.
 - Auth: citizen token required and checked; officer routes reject citizen tokens.
 - Contract: `schemathesis run` passes on every P0 endpoint.
 
@@ -153,5 +170,5 @@ For each requirement of the procedure, compute a `VerdictItem`:
 2. Cases + upload + demo documents + `rules/` with tests.
 3. Extraction with Gemini + cache + demo recording.
 4. QR + officer login + officer routes + missing list (translation can start as fr-only).
-5. Assistant text, then audio, then TTS.
+5. Assistant text, then audio, then TTS, then demo questions (`/demo/questions`, `/assistant/ask-demo`).
 6. P1: deadlines + `.ics`, signature.
