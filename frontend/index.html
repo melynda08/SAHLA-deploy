@@ -250,6 +250,8 @@
 
     .question-wrap { position: relative; }
     .question-wrap input { padding-inline-end: 54px; }
+    .mic-button.recording { background: #c62828 !important; color: #fff; animation: mic-pulse 1.2s ease-in-out infinite; }
+    @keyframes mic-pulse { 50% { box-shadow: 0 0 0 6px rgba(198, 40, 40, .25); } }
     .mic-button {
       position: absolute;
       inset-inline-end: 5px;
@@ -676,19 +678,19 @@
           secureNote: "Vos démarches, en toute simplicité", retry: "Réessayer", demoBanner: "Mode démo — configurez une clé Gemini pour activer l’IA en direct", backendUnavailable: "Le service est momentanément indisponible. Vérifiez la connexion au serveur puis réessayez.",
           homeLabel: "SAHLA, accueil", languageGroupLabel: "Choisir la langue", eyebrow: "Assistant des démarches administratives", heroTitle: "Les démarches publiques,", heroAccent: "plus simples.", heroCopy: "Posez vos questions, comprenez les documents nécessaires et préparez votre dossier avec un accompagnement clair, en français, en arabe ou en darija.", askCta: "Poser une question", languageCta: "Choisir ma langue", guideLabel: "VOTRE PARCOURS", guideTitle: "Un dossier, étape par étape", stepOne: "Choisissez une démarche", stepTwo: "Vérifiez les pièces à fournir", stepThree: "Présentez votre dossier au guichet", stepsAria: "Les étapes pour préparer un dossier",
           languageTitle: "Comment souhaitez-vous continuer ?", languageCopy: "Choisissez votre langue. Les réponses et les informations du service s’afficheront dans cette langue quand elles sont disponibles.", frenchHint: "Continuer en français", arabicHint: "متابعة باللغة العربية", darijaHint: "بالدارجة الجزائرية", assistantEyebrow: "Une réponse appuyée sur les sources", assistantTitle: "Une question sur vos démarches ?", assistantCopy: "Posez votre question par écrit ou à la voix. Les réponses s’appuient sur le catalogue des procédures et indiquent les pièces qui restent à vérifier.", privacyNote: "<strong>Vos données restent limitées au nécessaire.</strong> Ne saisissez pas de numéro d’identité ni d’information sensible.",
-          procedureLabel: "Démarche (facultatif)", allProcedures: "Toutes les démarches", questionLabel: "Votre question", questionPlaceholder: "Ex. Quels documents dois-je préparer ?", voiceHint: "Votre réponse s’affichera ici.", dictateQuestion: "Dicter ma question", sendQuestion: "Envoyer la question", answerLabel: "Réponse de SAHLA", readAloud: "Écouter", loading: "Recherche d’une réponse…", requiredQuestion: "Écrivez votre question pour continuer.", questionFailed: "Impossible d’obtenir une réponse pour le moment.", askAtCounter: "À vérifier au guichet", citation: "Élément cité", sourceUnavailable: "Source non indiquée dans le catalogue.", toVerify: "À vérifier — information non confirmée", demoLabel: "Réponse préenregistrée (démo)", demoQuestionsTitle: "Questions de démo", demoBadge: "Pré-enregistré", outOfScope: "Pour cette question, veuillez vous renseigner auprès du guichet.", servicesTitle: "Un accompagnement clair", servicesCopy: "SAHLA vous aide à comprendre les étapes et à préparer les bonnes pièces, sans remplacer la décision de l’administration.", serviceAskTitle: "Posez vos questions", serviceAskCopy: "Obtenez une explication dans la langue de votre choix, avec les références disponibles.", serviceDocsTitle: "Comprenez les pièces", serviceDocsCopy: "Consultez les exigences et repérez les éléments indiqués comme restant à vérifier.", serviceCounterTitle: "Gardez le contact humain", serviceCounterCopy: "Pour une situation particulière, l’agent au guichet reste votre interlocuteur.", footerNote: "Assistant d’information — les exigences sont issues du catalogue de procédures.", voiceUnsupported: "La saisie vocale n’est pas disponible dans ce navigateur.", voiceListening: "Je vous écoute…", voiceError: "La saisie vocale a échoué. Vous pouvez écrire votre question.", healthRetrying: "Vérification de la connexion…", proceduresUnavailable: "Impossible de charger le catalogue des démarches."
+          procedureLabel: "Démarche (facultatif)", allProcedures: "Toutes les démarches", questionLabel: "Votre question", questionPlaceholder: "Ex. Quels documents dois-je préparer ?", voiceHint: "Votre réponse s’affichera ici.", dictateQuestion: "Dicter ma question", sendQuestion: "Envoyer la question", answerLabel: "Réponse de SAHLA", readAloud: "Écouter", loading: "Recherche d’une réponse…", requiredQuestion: "Écrivez votre question pour continuer.", questionFailed: "Impossible d’obtenir une réponse pour le moment.", askAtCounter: "À vérifier au guichet", citation: "Élément cité", sourceUnavailable: "Source non indiquée dans le catalogue.", toVerify: "À vérifier — information non confirmée", demoLabel: "Réponse préenregistrée (démo)", demoQuestionsTitle: "Questions de démo", demoBadge: "Pré-enregistré", outOfScope: "Pour cette question, veuillez vous renseigner auprès du guichet.", servicesTitle: "Un accompagnement clair", servicesCopy: "SAHLA vous aide à comprendre les étapes et à préparer les bonnes pièces, sans remplacer la décision de l’administration.", serviceAskTitle: "Posez vos questions", serviceAskCopy: "Obtenez une explication dans la langue de votre choix, avec les références disponibles.", serviceDocsTitle: "Comprenez les pièces", serviceDocsCopy: "Consultez les exigences et repérez les éléments indiqués comme restant à vérifier.", serviceCounterTitle: "Gardez le contact humain", serviceCounterCopy: "Pour une situation particulière, l’agent au guichet reste votre interlocuteur.", footerNote: "Assistant d’information — les exigences sont issues du catalogue de procédures.", voiceUnsupported: "La saisie vocale n’est pas disponible dans ce navigateur.", voiceListening: "Je vous écoute…", voiceError: "La saisie vocale a échoué. Vous pouvez écrire votre question.", healthRetrying: "Vérification de la connexion…", proceduresUnavailable: "Impossible de charger le catalogue des démarches.", voiceRecording: "Je vous écoute… touchez à nouveau le micro pour envoyer (55 s max).", voiceSending: "Gemini écoute votre question…"
         },
         ar: {
           secureNote: "إجراءاتك، ببساطة", retry: "إعادة المحاولة", demoBanner: "وضع تجريبي — أضف مفتاح Gemini لتفعيل الذكاء الاصطناعي المباشر", backendUnavailable: "الخدمة غير متاحة مؤقتًا. تحقق من الاتصال بالخادم ثم أعد المحاولة.",
           homeLabel: "سهلة، الصفحة الرئيسية", languageGroupLabel: "اختر اللغة", eyebrow: "مساعد الإجراءات الإدارية", heroTitle: "الإجراءات الإدارية،", heroAccent: "أصبحت أسهل.", heroCopy: "اطرح أسئلتك، وتعرّف على الوثائق المطلوبة، وحضّر ملفك بمساعدة واضحة بالعربية أو الفرنسية أو الدارجة.", askCta: "اطرح سؤالًا", languageCta: "اختر لغتك", guideLabel: "خطواتك", guideTitle: "ملفك، خطوة بخطوة", stepOne: "اختر الإجراء", stepTwo: "تحقق من الوثائق المطلوبة", stepThree: "قدّم ملفك في الشباك", stepsAria: "خطوات تحضير الملف",
           languageTitle: "كيف تريد المتابعة؟", languageCopy: "اختر لغتك. ستظهر الإجابات ومعلومات الخدمة بها عند توفرها.", frenchHint: "المتابعة بالفرنسية", arabicHint: "المتابعة باللغة العربية", darijaHint: "بالدارجة الجزائرية", assistantEyebrow: "إجابة تستند إلى المصادر", assistantTitle: "هل لديك سؤال حول إجراءاتك؟", assistantCopy: "اكتب سؤالك أو أمْلِه صوتيًا. تستند الإجابات إلى دليل الإجراءات وتوضح الوثائق التي تحتاج إلى التحقق.", privacyNote: "<strong>نطلب المعلومات الضرورية فقط.</strong> لا تُدخل رقم الهوية أو أي معلومات حساسة.",
-          procedureLabel: "الإجراء (اختياري)", allProcedures: "جميع الإجراءات", questionLabel: "سؤالك", questionPlaceholder: "مثال: ما الوثائق التي يجب تحضيرها؟", voiceHint: "ستظهر الإجابة هنا.", dictateQuestion: "أملِ سؤالك", sendQuestion: "إرسال السؤال", answerLabel: "إجابة سهلة", readAloud: "استمع", loading: "جارٍ البحث عن إجابة…", requiredQuestion: "اكتب سؤالك للمتابعة.", questionFailed: "تعذر الحصول على إجابة الآن.", askAtCounter: "يرجى الاستفسار في الشباك", citation: "المتطلب المذكور", sourceUnavailable: "لم يُذكر المصدر في الدليل.", toVerify: "يحتاج إلى التحقق — المعلومة غير مؤكدة", demoLabel: "إجابة مسجلة مسبقًا (تجريبية)", demoQuestionsTitle: "أسئلة تجريبية", demoBadge: "مسجّل مسبقًا", outOfScope: "يرجى الاستفسار في الشباك بخصوص هذا السؤال.", servicesTitle: "مرافقة واضحة", servicesCopy: "تساعدك سهلة على فهم الخطوات وتحضير الوثائق، دون أن تحل محل قرار الإدارة.", serviceAskTitle: "اطرح أسئلتك", serviceAskCopy: "احصل على شرح بلغتك مع المراجع المتاحة.", serviceDocsTitle: "تعرّف على الوثائق", serviceDocsCopy: "اطّلع على المتطلبات وما يحتاج منها إلى التحقق.", serviceCounterTitle: "الموظف يبقى إلى جانبك", serviceCounterCopy: "في الحالات الخاصة، يمكنك التواصل مع الموظف في الشباك.", footerNote: "مساعد معلومات — المتطلبات مستمدة من دليل الإجراءات.", voiceUnsupported: "الإملاء الصوتي غير متاح في هذا المتصفح.", voiceListening: "نستمع إليك…", voiceError: "تعذر الإملاء الصوتي. يمكنك كتابة سؤالك.", healthRetrying: "جارٍ التحقق من الاتصال…", proceduresUnavailable: "تعذر تحميل دليل الإجراءات."
+          procedureLabel: "الإجراء (اختياري)", allProcedures: "جميع الإجراءات", questionLabel: "سؤالك", questionPlaceholder: "مثال: ما الوثائق التي يجب تحضيرها؟", voiceHint: "ستظهر الإجابة هنا.", dictateQuestion: "أملِ سؤالك", sendQuestion: "إرسال السؤال", answerLabel: "إجابة سهلة", readAloud: "استمع", loading: "جارٍ البحث عن إجابة…", requiredQuestion: "اكتب سؤالك للمتابعة.", questionFailed: "تعذر الحصول على إجابة الآن.", askAtCounter: "يرجى الاستفسار في الشباك", citation: "المتطلب المذكور", sourceUnavailable: "لم يُذكر المصدر في الدليل.", toVerify: "يحتاج إلى التحقق — المعلومة غير مؤكدة", demoLabel: "إجابة مسجلة مسبقًا (تجريبية)", demoQuestionsTitle: "أسئلة تجريبية", demoBadge: "مسجّل مسبقًا", outOfScope: "يرجى الاستفسار في الشباك بخصوص هذا السؤال.", servicesTitle: "مرافقة واضحة", servicesCopy: "تساعدك سهلة على فهم الخطوات وتحضير الوثائق، دون أن تحل محل قرار الإدارة.", serviceAskTitle: "اطرح أسئلتك", serviceAskCopy: "احصل على شرح بلغتك مع المراجع المتاحة.", serviceDocsTitle: "تعرّف على الوثائق", serviceDocsCopy: "اطّلع على المتطلبات وما يحتاج منها إلى التحقق.", serviceCounterTitle: "الموظف يبقى إلى جانبك", serviceCounterCopy: "في الحالات الخاصة، يمكنك التواصل مع الموظف في الشباك.", footerNote: "مساعد معلومات — المتطلبات مستمدة من دليل الإجراءات.", voiceUnsupported: "الإملاء الصوتي غير متاح في هذا المتصفح.", voiceListening: "نستمع إليك…", voiceError: "تعذر الإملاء الصوتي. يمكنك كتابة سؤالك.", healthRetrying: "جارٍ التحقق من الاتصال…", proceduresUnavailable: "تعذر تحميل دليل الإجراءات.", voiceRecording: "نستمع إليك… اضغط على الميكروفون مرة أخرى للإرسال (55 ثانية كحد أقصى).", voiceSending: "Gemini يستمع إلى سؤالك…"
         },
         darija: {
           secureNote: "إجراءاتك، ببساطة", retry: "عاود المحاولة", demoBanner: "وضع تجريبي — أضف مفتاح Gemini لتفعيل الذكاء الاصطناعي المباشر", backendUnavailable: "الخدمة ما راهيش متوفرة مؤقتًا. تحقق من الاتصال بالخادم وعاود المحاولة.",
           homeLabel: "سهلة، الصفحة الرئيسية", languageGroupLabel: "اختار اللغة", eyebrow: "مساعد الإجراءات الإدارية", heroTitle: "الإجراءات الإدارية،", heroAccent: "أسهل عليك.", heroCopy: "اسقسي على الإجراءات، اعرف الوثائق اللازمة، وحضّر ملفك بمساعدة واضحة بالعربية ولا بالفرنسية ولا بالدارجة.", askCta: "اسقسي سؤال", languageCta: "اختار لغتك", guideLabel: "المراحل تاعك", guideTitle: "ملفك، مرحلة بمرحلة", stepOne: "اختار الإجراء", stepTwo: "شوف الوثائق اللازمة", stepThree: "دي ملفك للشباك", stepsAria: "مراحل تحضير الملف",
           languageTitle: "كيفاش تحب تكمل؟", languageCopy: "اختار لغتك. الإجابات ومعلومات الخدمة يبانولك بهاد اللغة كي تكون متوفرة.", frenchHint: "كمل بالفرنسية", arabicHint: "كمل بالعربية", darijaHint: "بالدارجة الجزائرية", assistantEyebrow: "إجابة مبنية على المصادر", assistantTitle: "عندك سؤال على الإجراءات؟", assistantCopy: "اكتب سؤالك ولا قولُه بالصوت. الإجابات تعتمد على دليل الإجراءات وتبيّن الوثائق اللي لازم تتأكد منها.", privacyNote: "<strong>نطلبو غير المعلومات الضرورية.</strong> ما تكتبش رقم بطاقة الهوية ولا معلومات حساسة.",
-          procedureLabel: "الإجراء (اختياري)", allProcedures: "كامل الإجراءات", questionLabel: "سؤالك", questionPlaceholder: "مثال: واش من وثائق لازم نحضّر؟", voiceHint: "الإجابة تبان هنا.", dictateQuestion: "قول سؤالك بالصوت", sendQuestion: "ابعث السؤال", answerLabel: "إجابة سهلة", readAloud: "اسمع", loading: "نقلبو على إجابة…", requiredQuestion: "اكتب سؤالك باش تكمل.", questionFailed: "ما قدرناش نجيبو إجابة درك.", askAtCounter: "اسقسي في الشباك", citation: "الوثيقة المذكورة", sourceUnavailable: "المصدر ما راهوش مذكور في الدليل.", toVerify: "لازم التأكد — المعلومة مازالت مش مؤكدة", demoLabel: "إجابة مسجلة من قبل (تجريبية)", demoQuestionsTitle: "أسئلة تجريبية", demoBadge: "مسجلة من قبل", outOfScope: "على هاد السؤال، اسقسي في الشباك.", servicesTitle: "مرافقة واضحة", servicesCopy: "سهلة تعاونك تفهم المراحل وتحضّر الوثائق، بصح القرار يبقى عند الإدارة.", serviceAskTitle: "اسقسي على واش تحب", serviceAskCopy: "خُذ شرح بلغتك ومعاه المراجع المتوفرة.", serviceDocsTitle: "افهم الوثائق", serviceDocsCopy: "شوف المتطلبات واعرف واش لازم تتأكد منه.", serviceCounterTitle: "الموظف ديما موجود", serviceCounterCopy: "إذا كانت حالتك خاصة، الموظف في الشباك يقدر يعاونك.", footerNote: "مساعد معلومات — المتطلبات جاية من دليل الإجراءات.", voiceUnsupported: "الإملاء بالصوت ما راهوش متوفر في هاد المتصفح.", voiceListening: "راني نسمعلك…", voiceError: "ما قدرناش نكتبو بالصوت. تقدر تكتب سؤالك.", healthRetrying: "نتحققو من الاتصال…", proceduresUnavailable: "ما قدرناش نحملو دليل الإجراءات."
+          procedureLabel: "الإجراء (اختياري)", allProcedures: "كامل الإجراءات", questionLabel: "سؤالك", questionPlaceholder: "مثال: واش من وثائق لازم نحضّر؟", voiceHint: "الإجابة تبان هنا.", dictateQuestion: "قول سؤالك بالصوت", sendQuestion: "ابعث السؤال", answerLabel: "إجابة سهلة", readAloud: "اسمع", loading: "نقلبو على إجابة…", requiredQuestion: "اكتب سؤالك باش تكمل.", questionFailed: "ما قدرناش نجيبو إجابة درك.", askAtCounter: "اسقسي في الشباك", citation: "الوثيقة المذكورة", sourceUnavailable: "المصدر ما راهوش مذكور في الدليل.", toVerify: "لازم التأكد — المعلومة مازالت مش مؤكدة", demoLabel: "إجابة مسجلة من قبل (تجريبية)", demoQuestionsTitle: "أسئلة تجريبية", demoBadge: "مسجلة من قبل", outOfScope: "على هاد السؤال، اسقسي في الشباك.", servicesTitle: "مرافقة واضحة", servicesCopy: "سهلة تعاونك تفهم المراحل وتحضّر الوثائق، بصح القرار يبقى عند الإدارة.", serviceAskTitle: "اسقسي على واش تحب", serviceAskCopy: "خُذ شرح بلغتك ومعاه المراجع المتوفرة.", serviceDocsTitle: "افهم الوثائق", serviceDocsCopy: "شوف المتطلبات واعرف واش لازم تتأكد منه.", serviceCounterTitle: "الموظف ديما موجود", serviceCounterCopy: "إذا كانت حالتك خاصة، الموظف في الشباك يقدر يعاونك.", footerNote: "مساعد معلومات — المتطلبات جاية من دليل الإجراءات.", voiceUnsupported: "الإملاء بالصوت ما راهوش متوفر في هاد المتصفح.", voiceListening: "راني نسمعلك…", voiceError: "ما قدرناش نكتبو بالصوت. تقدر تكتب سؤالك.", healthRetrying: "نتحققو من الاتصال…", proceduresUnavailable: "ما قدرناش نحملو دليل الإجراءات.", voiceRecording: "راني نسمعلك… اضغط على الميكرو مرة أخرى باش تبعث (55 ثانية على الأكثر).", voiceSending: "Gemini راه يسمع سؤالك…"
         }
       };
 
@@ -965,6 +967,18 @@
               ? { demo_question_id: demoQuestionId }
               : { question, language_hint: language, procedure_id: procedureId, want_audio: false })
           });
+          await showAnswer(answer, procedureId);
+        } catch (error) {
+          errorBox.textContent = error.message || text("questionFailed");
+          errorBox.hidden = false;
+        } finally {
+          askButton.disabled = false;
+          askButton.removeAttribute("aria-busy");
+          askButton.querySelector("[data-i18n]").textContent = text("sendQuestion");
+        }
+      }
+
+      async function showAnswer(answer, procedureId) {
           lastAnswer = answer.answer || "";
           answerText.textContent = lastAnswer;
           answerMeta.replaceChildren();
@@ -985,14 +999,6 @@
             activeAudio = new Audio(audioUrl.href);
             activeAudio.play().catch(() => {});
           }
-        } catch (error) {
-          errorBox.textContent = error.message || text("questionFailed");
-          errorBox.hidden = false;
-        } finally {
-          askButton.disabled = false;
-          askButton.removeAttribute("aria-busy");
-          askButton.querySelector("[data-i18n]").textContent = text("sendQuestion");
-        }
       }
 
       async function loadDemoQuestions() {
@@ -1039,27 +1045,79 @@
       $("#health-retry").addEventListener("click", checkHealth);
       $("#read-answer").addEventListener("click", playAnswer);
 
-      $("#mic-button").addEventListener("click", () => {
-        const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!Recognition) {
+      // Voice question: record in the browser, Gemini transcribes the Darija and answers (POST /assistant/ask-audio).
+      let recorder = null;
+      let recordTimer = null;
+      const micButton = $("#mic-button");
+
+      async function sendVoiceQuestion(blob, mimeType) {
+        const procedureId = procedureSelect.value || null;
+        const type = (mimeType || "audio/webm").split(";")[0];
+        const extension = type.includes("ogg") ? "ogg" : type.includes("mp4") ? "mp4" : "webm";
+        const formData = new FormData();
+        formData.append("audio", new File([blob], "question." + extension, { type }));
+        formData.append("language_hint", language);
+        if (procedureId) formData.append("procedure_id", procedureId);
+        errorBox.hidden = true;
+        answerPanel.hidden = true;
+        askButton.disabled = true;
+        micButton.disabled = true;
+        $("#voice-status").textContent = text("voiceSending");
+        try {
+          const answer = await request("/assistant/ask-audio", { method: "POST", body: formData });
+          if (answer.transcript) questionInput.value = answer.transcript;
+          await showAnswer(answer, procedureId);
+          if (!answer.audio_url) playAnswer();
+          $("#voice-status").textContent = text("voiceHint");
+        } catch (error) {
+          errorBox.textContent = error.message || text("questionFailed");
+          errorBox.hidden = false;
+          $("#voice-status").textContent = text("voiceError");
+        } finally {
+          askButton.disabled = false;
+          micButton.disabled = false;
+        }
+      }
+
+      micButton.addEventListener("click", async () => {
+        if (recorder && recorder.state === "recording") {
+          recorder.stop();
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
           $("#voice-status").textContent = text("voiceUnsupported");
           return;
         }
-        const recognition = new Recognition();
-        recognition.lang = language === "fr" ? "fr-FR" : "ar-DZ";
-        recognition.interimResults = false;
-        recognition.maxAlternatives = 1;
-        $("#voice-status").textContent = text("voiceListening");
-        recognition.onresult = (event) => {
-          questionInput.value = event.results[0][0].transcript;
-          $("#voice-status").textContent = text("voiceHint");
-          questionInput.focus();
+        let stream;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        } catch (_) {
+          $("#voice-status").textContent = text("voiceError");
+          return;
+        }
+        const preferred = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus", "audio/mp4"]
+          .find((type) => MediaRecorder.isTypeSupported(type));
+        const chunks = [];
+        recorder = new MediaRecorder(stream, preferred ? { mimeType: preferred } : undefined);
+        recorder.ondataavailable = (event) => { if (event.data && event.data.size) chunks.push(event.data); };
+        recorder.onstop = () => {
+          window.clearTimeout(recordTimer);
+          stream.getTracks().forEach((track) => track.stop());
+          micButton.classList.remove("recording");
+          micButton.setAttribute("aria-pressed", "false");
+          const mimeType = recorder.mimeType || preferred || "audio/webm";
+          recorder = null;
+          const blob = new Blob(chunks, { type: mimeType });
+          if (blob.size) sendVoiceQuestion(blob, mimeType);
+          else $("#voice-status").textContent = text("voiceError");
         };
-        recognition.onerror = () => { $("#voice-status").textContent = text("voiceError"); };
-        recognition.onend = () => {
-          if ($("#voice-status").textContent === text("voiceListening")) $("#voice-status").textContent = text("voiceHint");
-        };
-        recognition.start();
+        recorder.start();
+        micButton.classList.add("recording");
+        micButton.setAttribute("aria-pressed", "true");
+        $("#voice-status").textContent = text("voiceRecording");
+        recordTimer = window.setTimeout(() => {
+          if (recorder && recorder.state === "recording") recorder.stop();
+        }, 55000);
       });
 
       window.SAHLA = {
