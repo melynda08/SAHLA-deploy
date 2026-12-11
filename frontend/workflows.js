@@ -911,7 +911,7 @@
         body: JSON.stringify({ text: content, language: currentLanguage() })
       });
       if (response && response.audio_url) {
-        const audioUrl = new URL(response.audio_url, sahla.apiBase + "/");
+        const audioUrl = new URL(sahla.apiBase + response.audio_url);
         if (audioUrl.origin === new URL(sahla.apiBase).origin) {
           const audio = new Audio(audioUrl.href);
           await audio.play();

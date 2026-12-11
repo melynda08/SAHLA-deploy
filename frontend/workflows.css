@@ -5,7 +5,7 @@
 .workflow-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
 .workflow-heading h2 { margin: 0; font-size: clamp(29px, 3.4vw, 40px); letter-spacing: -.035em; }
 .workflow-heading p { max-width: 650px; margin: 9px 0 0; color: var(--muted); line-height: 1.65; }
-.workflow-card { margin-top: 16px; padding: 22px; border: 1px solid var(--line); border-radius: 17px; background: var(--white); box-shadow: 0 10px 28px rgba(27,57,46,.045); }
+.workflow-card { margin-top: 16px; padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: var(--white); box-shadow: var(--shadow); }
 .case-form { margin-top: 0; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px; margin-bottom: 18px; }
 .field { display: grid; gap: 7px; }
