@@ -50,8 +50,8 @@ def test_answer_in_scope_keeps_valid_citations():
 
 
 def test_literal_backslash_n_becomes_a_line_break():
-    a = assistant.ask_text("q", CATALOG, FakeClient(model_answer(answer="Pour X :\\n- A", answer_language="fr")))
-    assert a.answer == "Pour X :\n- A"
+    a = assistant.ask_text("q", CATALOG, FakeClient(model_answer(answer="Pour X :\\n- Document A", answer_language="fr")))
+    assert a.answer == "Pour X :\n- Document A (à vérifier)"  # fixture items are to_verify
 
 
 VERIFIED_CATALOG = [{**CATALOG[0], "requirements": [{**r, "status": "verified"} for r in CATALOG[0]["requirements"]]}]
@@ -108,14 +108,14 @@ def test_translation_fixes_split_article():
 
 
 def test_procedure_id_in_text_becomes_its_title():
-    raw = model_answer(answer="placeholder-procedure : il faut A", answer_language="fr")
-    assert assistant.ask_text("q", CATALOG, FakeClient(raw)).answer == "Procédure fictive (test) :\nil faut A"
+    raw = model_answer(answer="placeholder-procedure : il faut le document A", answer_language="fr")
+    assert assistant.ask_text("q", CATALOG, FakeClient(raw)).answer == "Procédure fictive (test) :\nil faut le document A (à vérifier)"
 
 
 def test_internal_ids_are_removed_from_the_answer_text():
     raw = model_answer(answer="لازمك:\n- وثيقة وهمية أ (req-doc-a)\n- وثيقة وهمية ب [req-doc-b]\n- ج req-doc-c")
     a = assistant.ask_text("q", CATALOG, FakeClient(raw))
-    assert "req-" not in a.answer and a.answer == "لازمك:\n- وثيقة وهمية أ\n- وثيقة وهمية ب\n- ج"
+    assert "req-" not in a.answer and a.answer.startswith("لازمك:\n- وثيقة وهمية أ\n- وثيقة وهمية ب\n- ج")
 
 
 def test_to_verify_mark_is_put_in_the_answer_language():
@@ -747,7 +747,7 @@ def test_arabic_inside_french_answer_triggers_one_retry():
     fake = FakeClient(model_answer(answer="Il faut : وثيقة وهمية أ", answer_language="fr"),
                       model_answer(answer="Il faut : document A", answer_language="fr"))
     a = assistant.ask_text("Quels documents ?", CATALOG, fake)
-    assert a.answer == "Il faut : document A" and len(fake.calls) == 2
+    assert a.answer.startswith("Il faut : document A") and len(fake.calls) == 2
 
 
 def test_guess_procedure_and_msa_detection():
@@ -771,3 +771,19 @@ def test_groq_tries_every_key_before_the_next_model():
     g = GroqClient("k1, k2", model="a, b", opener=opener)
     assert g.chat_json(system="S", text="Q", output_model=_ModelAnswer, timeout_s=20).answer
     assert calls == [("a", "Bearer k1"), ("a", "Bearer k2")] and g.model == "a"
+
+
+def test_unverified_item_always_gets_the_to_verify_mark():
+    a = assistant.ask_text("q", CATALOG, FakeClient(model_answer(answer="G8: 30 jours", answer_language="fr")))
+    assert a.answer.endswith("(à vérifier)")
+
+
+def test_cut_answer_is_replaced_by_the_official_list():
+    a = assistant.ask_text("q", CATALOG, FakeClient(model_answer(answer="لازمك")))
+    assert a.answer.splitlines()[0].endswith(":") and "وثيقة وهمية أ" in a.answer and not a.out_of_scope
+
+
+def test_mixed_language_after_retry_becomes_the_official_list():
+    bad = model_answer(answer="30 jours après le début (mazel ma تأكدناش)")
+    a = assistant.ask_text("chhal 3andi wa9t?", CATALOG, FakeClient(bad, bad))
+    assert not assistant.has_stray_latin(a.answer) and "وثيقة وهمية أ" in a.answer

@@ -111,6 +111,8 @@ def ask_text(
         )
         if not has_stray_latin(retry.answer):
             raw = retry
+        else:  # still mixed languages: show the official labels instead
+            raw = raw.model_copy(update={"answer": ""})
     if (raw.answer_language == "fr" and shown and not raw.out_of_scope and not raw.asks_which_procedure
             and _ARABIC.search(raw.answer)):
         # Darija labels inside a French answer (weaker backup models do it): ask once more, French only.
@@ -241,7 +243,7 @@ _DARIJA_LATIN = re.compile(
 _DARIJA_ARABIC = re.compile(r"(^|\s)(كيفاش|واش|وين|شحال|قداش|باش|لازمني|لازمك|نقدر|بغيت|راني|راك|تاعي|ديالي|ماشي|بصح|دروك)(\s|$|[؟?،,.])")
 
 
-_ALLOWED_LATIN = {"anae", "casnos", "dgi", "cnas", "g", "n", "nif", "rc"}
+_ALLOWED_LATIN = {"anae", "casnos", "dgi", "dge", "cdi", "cpi", "cnas", "g", "n", "nif", "rc"}
 
 
 def has_stray_latin(answer: str) -> bool:
@@ -258,6 +260,25 @@ _PROCEDURE_KEYWORDS = {
     "casnos-affiliation": ("casnos", "كاسنوس"),
     "dgi-fiscal-file": ("dgi", "fiscal", "جبائي"),
 }
+
+
+def _too_thin(answer: str, title: str | None, lang: str) -> bool:
+    """Fewer than 10 letters once the title and the "to verify" marks are removed ("لازمك" alone)."""
+    body = answer.replace(title or "\0", "")
+    for mark in TO_VERIFY_MARK.values():
+        body = body.replace(mark, "")
+    return len(re.findall(r"[^\W\d_]", body)) < 10
+
+
+def official_list(proc: str, cited: list[str], catalog: list[dict], lang: str) -> str:
+    """Title + the cited requirements (all of them if none cited), labels copied from the catalog."""
+    p = next(p for p in catalog if p["id"] == proc)
+    reqs = [r for r in p.get("requirements", []) if not cited or r["id"] in cited]
+    lines = [f"{p['title'].get(lang) or p['title']['ar']}{' :' if lang == 'fr' else ':'}"]
+    for r in reqs:
+        label = r["label"].get(lang) or r["label"].get("ar") or r["label"]["fr"]
+        lines.append(f"- {label}" + (f" {TO_VERIFY_MARK[lang]}" if r.get("status") != "verified" else ""))
+    return "\n".join(lines)
 
 
 def looks_like_msa(question: str) -> bool:
@@ -330,6 +351,11 @@ def finalize(
     for other_lang, mark in TO_VERIFY_MARK.items():  # the "to verify" mark always in the answer's language
         if other_lang != lang:
             answer = answer.replace(mark, TO_VERIFY_MARK[lang])
+    if any(statuses.get(i) == "to_verify" for i in cited) and TO_VERIFY_MARK[lang] not in answer:
+        answer = f"{answer} {TO_VERIFY_MARK[lang]}"  # an unverified item is always shown as "to verify"
+    if proc and not raw.out_of_scope and _too_thin(answer, title, lang):
+        # Empty, cut or unusable answer (weaker backup models): the official list straight from the data.
+        answer = official_list(proc, cited, catalog, lang)
     out_of_scope = raw.out_of_scope or proc is None or not answer
     if out_of_scope:
         return AssistantAnswer(
