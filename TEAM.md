@@ -17,7 +17,9 @@ Mis à jour le vendredi 11/12 par Moncef. Rôles du PDF `SAHLA_Team_Tasks`, éta
 - **Conditions ≠ documents** : les 3 conditions ANAE (âge, nationalité, activité) sont « vérifiées au guichet »
   (`checked_at_counter`), jamais bloquantes. SAHLA ne décide jamais de l'éligibilité.
 - **ANAE et CASNOS repassent en `to_verify`** : `verified_by` doit être le nom de la personne qui a lu la page officielle.
-- **On garde Groq, ElevenLabs et Azure** (documentés dans `SPEC.md` §5 et `.env.example`). Seul le texte des
+- **Toute l'IA passe par Gemini** : questions texte et voix, lecture des documents, traduction de la note de l'agent.
+  Aucun modèle Gemini de voix (TTS) n'est disponible sur notre clé : la lecture à voix haute utilise la voix du navigateur.
+- **On garde Groq, ElevenLabs et Azure** en option (documentés dans `SPEC.md` §5 et `.env.example`). Seul le texte des
   questions/réponses part chez eux, jamais les images de documents.
 
 ## Qui touche à quoi
@@ -111,7 +113,7 @@ la valide → QR → espace agent (code du dossier) → valider. Second dossier 
 - [x] Front rangé dans `frontend/` sur `main` (HTML/JS, pas Next.js)
 - ⚠️ **Désormais, travaille dans `frontend/` à partir de `main`** (`git checkout main && git pull`, puis une branche).
   Plus d'upload à la racine : ça ramenait un ancien `SPEC.md`.
-- [ ] Question vocale : bouton micro (`MediaRecorder`) → `POST /assistant/ask-audio`
+- [x] Question vocale : le micro enregistre (`MediaRecorder`) et envoie à Gemini (`POST /assistant/ask-audio`), réponse lue à voix haute (ajouté par Moncef, à relire)
 - [x] `name_variant` + `checked_at_counter` affichés ; bouton « Retirer » un document ; nom de la pièce dans le verdict ;
   code du dossier en haut de la vue agent (ajoutés par Moncef pour la démo, à relire)
 - [x] Parcours testé sur le vrai backend
