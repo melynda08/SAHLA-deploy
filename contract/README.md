@@ -56,6 +56,7 @@ Keep this table up to date (backend owner ticks when the endpoint passes schemat
 | GET /procedures, GET /procedures/{id} | P0 | ☐ | ☐ |
 | POST /assistant/ask, /assistant/ask-audio | P0 | ☐ | ☐ |
 | GET /demo/questions, POST /assistant/ask-demo (v1.0.1) | P0 | ☐ | ☐ |
+| ReasonCode `checked_at_counter` (v1.0.2) | P0 | ☐ | ☐ |
 | POST /tts, GET /audio/{id} | P0 | ☐ | ☐ |
 | POST /cases, GET/DELETE /cases/{code} | P0 | ☐ | ☐ |
 | POST /cases/{code}/documents, /documents/demo, GET /demo/documents | P0 | ☐ | ☐ |

@@ -8,6 +8,9 @@ from app.rules.messages import localized_message
 from app.rules.names import compare_names
 
 BLOCKING_RESULTS = {"missing", "expired", "too_old", "unreadable"}
+# A condition (age, nationality, eligible activity...) is not a document: no upload can satisfy it.
+# SAHLA never decides eligibility, so the officer checks it at the counter. Never blocking.
+ELIGIBILITY_CONDITION = "eligibility_condition"
 PENDING_STATUSES = {"uploaded", "analyzing"}
 
 
@@ -61,6 +64,12 @@ def evaluate_requirement(
 ) -> dict[str, Any]:
     """Evaluate one requirement using the same statuses/reason codes as OpenAPI."""
     requirement_id = str(requirement["id"])
+    if requirement.get("document_type") == ELIGIBILITY_CONDITION:
+        reasons = ["checked_at_counter"]
+        if requirement.get("status") == "to_verify":
+            reasons.append("requirement_to_verify")
+        return _verdict_item(requirement_id, "needs_human_check", reasons, [])
+
     matching = [
         doc
         for doc in documents

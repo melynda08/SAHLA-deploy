@@ -43,7 +43,7 @@ async def lifespan(application: FastAPI):
 
 logger = logging.getLogger("sahla.api")
 
-app = FastAPI(title="SAHLA API", version="1.0.1", lifespan=lifespan)
+app = FastAPI(title="SAHLA API", version="1.0.2", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=CORS_ORIGINS,
@@ -115,7 +115,7 @@ async def http_error(_request: Request, exc: StarletteHTTPException):
 
 @app.get("/api/v1/health")
 def health():
-    return {"status": "ok", "demo_mode": is_demo_mode(), "version": "1.0.1"}
+    return {"status": "ok", "demo_mode": is_demo_mode(), "version": "1.0.2"}
 
 
 @app.exception_handler(Exception)

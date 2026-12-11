@@ -137,7 +137,13 @@ def response_schema(document_types: Sequence[str], field_keys: Sequence[str]) ->
 
 
 def _requirements(procedure: dict) -> list[dict]:
-    return [item for item in procedure.get("requirements") or [] if isinstance(item, dict)]
+    """Requirements that a document can satisfy. Eligibility conditions are checked by the officer at
+    the counter (app/rules/completeness.py), so the model is never asked to find one in a document."""
+    return [
+        item
+        for item in procedure.get("requirements") or []
+        if isinstance(item, dict) and item.get("document_type") != "eligibility_condition"
+    ]
 
 
 def procedure_document_types(procedure: dict) -> list[str]:

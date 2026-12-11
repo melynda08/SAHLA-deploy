@@ -52,6 +52,10 @@ backend/
 GEMINI_API_KEY=
 GEMINI_MODEL=            # current Gemini Flash model
 GEMINI_TTS_MODEL=        # optional; empty → /tts returns audio_url null
+GROQ_API_KEY=            # optional; typed questions + translations go to Groq first
+ELEVENLABS_API_KEY=      # optional read-aloud voice
+AZURE_SPEECH_KEY=        # optional read-aloud voice (Algerian ar-DZ), with AZURE_SPEECH_REGION
+AZURE_SPEECH_REGION=
 DEMO_MODE=false
 JWT_SECRET=change-me
 CORS_ORIGINS=http://localhost:3000
@@ -79,14 +83,19 @@ Demo mode is ON if `DEMO_MODE=true` or `GEMINI_API_KEY` is empty.
   to be "to verify".
 - **Voice** (`ask-audio`): send the audio to Gemini, get `transcript` + answer in one call.
   Accept webm/ogg/mp4/mpeg/wav, max 2 MB, max 60 s.
-- **TTS** (`tts.py`): if `GEMINI_TTS_MODEL` is set, generate audio, store it under `STORAGE_DIR/audio`,
-  cache by hash of (text, language). Otherwise return `audio_url: null`.
+- **TTS** (`tts.py`): first voice whose key is set: Azure (`AZURE_SPEECH_KEY` + `AZURE_SPEECH_REGION`),
+  ElevenLabs (`ELEVENLABS_API_KEY`), Gemini (`GEMINI_TTS_MODEL`). Store it under `STORAGE_DIR/audio`
+  (`.wav` or `.mp3`), cache by hash of (text, language). None set → `audio_url: null`.
+- **Groq** (`groq_client.py`): with `GROQ_API_KEY`, typed questions and translations go to Groq first and
+  Gemini is the backup (`AI_TEXT_FIRST=gemini` swaps them). Voice and documents stay on Gemini.
 - **Translation** of the officer note: fr → ar and darija. Keep numbers, dates and document names exact;
   if the translation drops or changes one (checked in code by comparing digits and requirement labels),
   return the French text only for that language.
 
 ## 5. Completeness rules (`rules/`) — pure, unit-tested, no AI
 For each requirement of the procedure, compute a `VerdictItem`:
+0. `document_type: eligibility_condition` (a condition, not a document) → `needs_human_check` with
+   `checked_at_counter` (+ `requirement_to_verify` if unverified), never blocking. Never sent to extraction.
 1. No analyzed document of that `document_type` → `missing` (if `required`).
 2. Document not readable → `unreadable`.
 3. `must_not_be_expired` and `expiry_date_iso` < today → `expired`.

@@ -4,13 +4,21 @@ Mis à jour le vendredi 11/12 par Moncef. Rôles du PDF `SAHLA_Team_Tasks`, éta
 
 ## Où on en est
 
-- La branche `integration-2` (PR vers `main`) contient :
+- `main` contient :
   - le backend : routes et règles d'Anis, IA d'Henna (avec ses vraies procédures ANAE/CASNOS/DGI), lecture de documents d'Imene ;
   - le front de Linda dans **`frontend/`** (HTML/JS, dernière version) ;
   - la présentation d'Anis dans **`presentation/`**.
 
-  **Les 240 tests passent.**
-- Le contrat est en **v1.0.1** (`contract/openapi.yaml`).
+  **Les 244 tests passent.** Tout le parcours de la démo marche en local (vidéo faite par Moncef).
+- Le contrat est en **v1.0.2** (`contract/openapi.yaml`) : nouveau code `checked_at_counter`.
+
+**Décisions du point final (Moncef) :**
+- **La démo se fait sur « Ouverture du dossier fiscal » (DGI)** : 6 vraies pièces, source officielle précise.
+- **Conditions ≠ documents** : les 3 conditions ANAE (âge, nationalité, activité) sont « vérifiées au guichet »
+  (`checked_at_counter`), jamais bloquantes. SAHLA ne décide jamais de l'éligibilité.
+- **ANAE et CASNOS repassent en `to_verify`** : `verified_by` doit être le nom de la personne qui a lu la page officielle.
+- **On garde Groq, ElevenLabs et Azure** (documentés dans `SPEC.md` §5 et `.env.example`). Seul le texte des
+  questions/réponses part chez eux, jamais les images de documents.
 
 ## Qui touche à quoi
 
@@ -42,7 +50,7 @@ Pour changer un fichier qui n'est pas à toi, demande à son propriétaire.
 cd backend
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
-python -m pytest                  # 240 tests
+python -m pytest                  # 244 tests
 uvicorn app.main:app --reload     # http://localhost:8000/api/v1/health
 ```
 
@@ -52,14 +60,26 @@ uvicorn app.main:app --reload     # http://localhost:8000/api/v1/health
 - Avec une clé, ajoute aussi `JWT_SECRET` (au moins 32 caractères), sinon le serveur refuse de démarrer :
   `python -c "import secrets; print(secrets.token_urlsafe(32))"`
 
+**Lancer la démo en local :**
+```bash
+cd backend && python -m scripts.seed --email agent@sahla.demo --name "Agent démo" --office "DGI"   # compte agent
+uvicorn app.main:app --port 8000          # API
+cd ../frontend && python3 -m http.server 3000   # front : http://localhost:3000
+```
+Parcours : question en darija → dossier « Ouverture du dossier fiscal » au nom de **Fatima Benali** →
+« Essayer les documents de démonstration » → carte expirée + « Fatma » → « Retirer » la carte expirée, ajouter
+la valide → QR → espace agent (code du dossier) → valider. Second dossier avec 3 pièces → liste des manquants.
+
 ---
 
 ## Moncef — Personne 1 (backend + contrat)
 - [x] Intégration Anis + Henna + Imene (branche `integration`, fusionnée)
 - [x] Intégration 2 : nouvelle IA d'Henna + front de Linda + présentation d'Anis (branche `integration-2`)
-- [ ] Fusionner la PR `integration-2` dans `main`
+- [x] Fusionner la PR `integration-2` dans `main`
 - [ ] Lancer `schemathesis` sur les routes P0 et cocher le tableau de `contract/README.md`
-- [ ] Brancher le front sur le vrai backend et tester tout le parcours de la démo
+- [x] Point final : conditions au guichet, démo sur DGI, voix Azure/ElevenLabs branchées, documents de démo
+- [x] Parcours complet testé en local + vidéo
+- [ ] Routes P1 : `/deadlines`, `/deadlines/{id}/ics`, `/cases/{code}/signature` (les écrans existent, pas les routes)
 
 ## Henna — Personne 2 (IA de l'assistant)
 - [x] Questions texte et voix, traduction, voix de synthèse : c'est ta version qui est gardée
@@ -67,11 +87,13 @@ uvicorn app.main:app --reload     # http://localhost:8000/api/v1/health
 - [ ] Avec la vraie clé, lancer :
   - `python -m scripts.demo_record --procedure-id anae-registration` (questions vocales + documents) ;
   - `scripts/ai_record_demo.py` (questions texte).
-- [ ] Faire relire la darija des messages fixes (`app/ai/messages.py`, `app/rules/messages.py`)
+- [ ] Faire relire la darija des messages fixes (`app/ai/messages.py`, `app/rules/messages.py`), dont le nouveau `checked_at_counter`
+- [ ] **Procédures** : relire les pages officielles ANAE et CASNOS. Si c'est confirmé : `status: verified` + **ton nom**
+  dans `verified_by`, et pour ANAE l'URL de la page exacte (pas la page d'accueil).
 
 ## Imene — Personne 3 (lecture des documents)
 - [x] Ta lecture est branchée sur la route d'analyse (via `app/ai_runtime.py`)
-- [ ] Tester sur les documents de démo dès qu'ils existent, puis les enregistrer (`demo_record`)
+- [x] Documents de démo enregistrés avec ta lecture (7 documents DGI, tous bien reconnus)
 - [ ] Si le temps le permet : faire passer `extraction_gemini.py` par le client Gemini d'Henna (prévu dans `EXTRACTION.md`)
 
 ## Anis — Personne 4 (règles + écrans de l'agent)
@@ -90,18 +112,16 @@ uvicorn app.main:app --reload     # http://localhost:8000/api/v1/health
 - ⚠️ **Désormais, travaille dans `frontend/` à partir de `main`** (`git checkout main && git pull`, puis une branche).
   Plus d'upload à la racine : ça ramenait un ancien `SPEC.md`.
 - [ ] Question vocale : bouton micro (`MediaRecorder`) → `POST /assistant/ask-audio`
-- [ ] Afficher `name_variant` (« le nom est écrit différemment, l'agent vérifiera »)
-- [ ] Tester le parcours sur le vrai backend : question → dossier → documents de démo → verdict → QR
+- [x] `name_variant` + `checked_at_counter` affichés ; bouton « Retirer » un document ; nom de la pièce dans le verdict ;
+  code du dossier en haut de la vue agent (ajoutés par Moncef pour la démo, à relire)
+- [x] Parcours testé sur le vrai backend
 
-## Personne 6 — documents de démo : ⚠️ PERSONNE
-Listes officielles → Henna (faites, en cours de relecture). Slides → Anis (`presentation/`).
-- [ ] **Documents de démo**, à faire en premier :
-  - citoyenne fictive « Fatima Benali », filigrane « SPECIMEN — DEMO » ;
-  - un document expiré, un document avec le nom écrit « Fatma » ;
-  - à ranger dans `backend/data/demo/documents/<id>/`.
-- [ ] **2 répétitions du pitch** ce soir
-
-Proposition : documents de démo → Imene.
+## Personne 6 — documents de démo + pitch
+Listes officielles → Henna (relecture en cours). Slides → Anis (`presentation/`).
+- [x] **Documents de démo** (Moncef) : 7 documents fictifs DGI au nom de « Fatima Benali », filigrane
+  « SPECIMEN — DEMO », carte d'identité expirée + valide, acte de naissance au nom « Fatma ».
+  Dans `backend/data/demo/documents/`, noms affichés dans `labels.json`.
+- [ ] **2 répétitions du pitch** ce soir, sur le parcours ci-dessus
 
 ## Planning
 

@@ -31,7 +31,7 @@ from app.models.records import (
     DocumentRecord,
     ExtractionCacheRecord,
 )
-from app.rules.completeness import compute_verdict
+from app.rules.completeness import ELIGIBILITY_CONDITION, compute_verdict
 from app.rules.dates import parse_date, parse_issue_date
 from app.rules.privacy import mask_sensitive_fields
 from app.schemas.cases import CreateCaseRequest
@@ -247,7 +247,8 @@ def _recompute(case: CaseRecord, session: Session, procedure: dict) -> None:
 @router.post("", status_code=201)
 def create_case(payload: CreateCaseRequest, session: Session = Depends(get_session)):
     _purge_expired_cases(session)
-    if _load_procedure(payload.procedure_id) is None:
+    procedure = _load_procedure(payload.procedure_id)
+    if procedure is None:
         return _error(
             404,
             "not_found",
@@ -272,6 +273,12 @@ def create_case(payload: CreateCaseRequest, session: Session = Depends(get_sessi
         demo=DEMO_MODE,
     )
     session.add(case)
+    requirements = procedure.get("requirements") or []
+    if requirements and all(
+        item.get("document_type") == ELIGIBILITY_CONDITION for item in requirements
+    ):
+        # Nothing to upload (e.g. ANAE: conditions only, checked at the counter): the verdict is known now.
+        _recompute(case, session, procedure)
     session.commit()
     session.refresh(case)
     result = _case_payload(case, session)

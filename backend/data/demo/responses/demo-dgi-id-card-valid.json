@@ -1,0 +1,26 @@
+{
+  "kind": "document_extraction",
+  "demo_document_id": "demo-dgi-id-card-valid",
+  "procedure_id": "dgi-fiscal-file",
+  "model": "gemini-3.5-flash",
+  "prompt_version": "extract_document_v1",
+  "recorded_at": "2026-12-11T20:30:01+00:00",
+  "files": [
+    "carte-identite-valide.jpg"
+  ],
+  "file_sha256": [
+    "4d3092eec641e78224c5f2c37574906cc8e9bfce0e10f0f89730924012973ae8"
+  ],
+  "extraction": {
+    "document_type": "national_identity_card",
+    "readable": true,
+    "unreadable_reason": null,
+    "name_on_document_raw": "BENALI Fatima",
+    "issue_date_raw": "02/09/2025",
+    "expiry_date_raw": "02/09/2035",
+    "issuing_authority": null,
+    "fields": [],
+    "handwritten": false,
+    "confidence": "high"
+  }
+}

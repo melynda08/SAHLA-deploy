@@ -141,3 +141,7 @@ body.kiosk-mode .workflow-section { background: #f1f5f1; }
 @media (prefers-reduced-motion: reduce) {
   .progress-fill { transition: none; }
 }
+
+.officer-case-summary { margin: 0 0 16px; font-size: 1.15rem; }
+.verdict-message { font-weight: 500; }
+.verdict-requirement { display: inline-block; margin-bottom: 2px; font-weight: 800; }

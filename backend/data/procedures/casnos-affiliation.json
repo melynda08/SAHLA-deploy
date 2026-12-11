@@ -35,8 +35,8 @@
         "reference": null,
         "consulted_on": "2026-12-11"
       },
-      "status": "verified",
-      "verified_by": "Sahla task 6 research — official page checked"
+      "status": "to_verify",
+      "verified_by": null
     },
     {
       "id": "req-auto-entrepreneur-card",
@@ -61,11 +61,11 @@
         "reference": null,
         "consulted_on": "2026-12-11"
       },
-      "status": "verified",
-      "verified_by": "Sahla task 6 research — official page checked"
+      "status": "to_verify",
+      "verified_by": null
     }
   ],
   "bring_in_person": [],
-  "data_status": "verified",
+  "data_status": "to_verify",
   "updated_at": "2026-12-11T12:00:00Z"
 }

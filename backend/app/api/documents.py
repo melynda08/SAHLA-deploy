@@ -1,5 +1,6 @@
 """Bundled fictional demo-document listing and attachment."""
 
+import json
 import uuid
 from pathlib import Path
 
@@ -42,6 +43,7 @@ def list_demo_documents():
     if not DEMO_DOCUMENTS_DIR.is_dir():
         return []
     items = []
+    labels = _demo_labels()
     for folder in sorted(DEMO_DOCUMENTS_DIR.iterdir()):
         if not folder.is_dir() or folder.is_symlink():
             continue
@@ -53,15 +55,23 @@ def list_demo_documents():
             _prepare_extraction(recorded)
         except (TypeError, ValueError):
             continue
-        # The folder ID is a neutral fallback label until localized labels are supplied with the demo assets.
-        items.append(
-            {
-                "id": document_id,
-                "label": {"fr": document_id, "ar": document_id, "darija": document_id},
-                "thumbnail_url": "",
-            }
-        )
+        # Labels come from data/demo/documents/labels.json; the folder ID is the fallback.
+        label = labels.get(document_id)
+        if not isinstance(label, dict) or not label.get("fr"):
+            label = {"fr": document_id, "ar": document_id, "darija": document_id}
+        items.append({"id": document_id, "label": label, "thumbnail_url": ""})
     return items
+
+
+def _demo_labels() -> dict:
+    path = DEMO_DOCUMENTS_DIR / "labels.json"
+    if path.is_symlink() or not path.is_file():
+        return {}
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+        return {}
+    return value if isinstance(value, dict) else {}
 
 
 @router.post("/cases/{case_code}/documents/demo", status_code=201)

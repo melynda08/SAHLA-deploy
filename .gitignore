@@ -27,3 +27,6 @@ out/
 # API test caches
 .schemathesis/
 backend/.schemathesis/
+
+# Local demo recordings (share them outside git)
+demo-video/

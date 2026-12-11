@@ -59,6 +59,11 @@ REASON_MESSAGES = {
         "ar": "درجة الثقة في القراءة الآلية منخفضة وتحتاج إلى التحقق.",
         "darija": "القراءة الآلية ما كانتش واثقة كفاية ولازم تتراجع.",
     },
+    "checked_at_counter": {
+        "fr": "C’est une condition, pas un document à fournir : l’agent la vérifie au guichet.",
+        "ar": "هذا شرط وليس وثيقة يجب تقديمها: يتحقق منه الموظف في الشباك.",
+        "darija": "هادا شرط ماشي وثيقة تجيبها: الموظف يتحقق منو في الشباك.",
+    },
     "requirement_to_verify": {
         "fr": "La règle administrative associée n’a pas encore été vérifiée officiellement.",
         "ar": "الشرط الإداري المرتبط بهذه الوثيقة لم يتم التحقق منه رسمياً بعد.",

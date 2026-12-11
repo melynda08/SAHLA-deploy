@@ -1,0 +1,26 @@
+{
+  "kind": "document_extraction",
+  "demo_document_id": "demo-dgi-premises-proof",
+  "procedure_id": "dgi-fiscal-file",
+  "model": "gemini-3.5-flash",
+  "prompt_version": "extract_document_v1",
+  "recorded_at": "2026-12-11T20:30:08+00:00",
+  "files": [
+    "contrat-de-location.jpg"
+  ],
+  "file_sha256": [
+    "873ee9f9d6aa96a980823f0cf062f0814e4106b7c88304101e57416422864d32"
+  ],
+  "extraction": {
+    "document_type": "premises_proof",
+    "readable": true,
+    "unreadable_reason": null,
+    "name_on_document_raw": "Fatima BENALI",
+    "issue_date_raw": "25/11/2026",
+    "expiry_date_raw": null,
+    "issuing_authority": null,
+    "fields": [],
+    "handwritten": false,
+    "confidence": "high"
+  }
+}

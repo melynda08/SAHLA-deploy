@@ -23,6 +23,7 @@ from app.ai.extract_document import (
     file_hashes,
     mask_text,
     prepare_file,
+    procedure_document_types,
 )
 
 PROCEDURE = {
@@ -432,3 +433,17 @@ def test_record_script_saves_model_date_and_hashes(tmp_path, monkeypatch):
     replayed = run(DemoExtractionProvider(responses).extract_document(
         files=[documents / "1.png"], procedure=PROCEDURE))
     assert replayed == saved["extraction"]
+
+
+def test_eligibility_conditions_are_never_asked_to_the_model():
+    procedure = {
+        "id": "anae-test",
+        "requirements": [
+            {"id": "req-age", "document_type": "eligibility_condition", "required_fields": ["activity_name"]},
+            {"id": "req-id", "document_type": "national_identity_card", "required_fields": ["full_name"]},
+        ],
+    }
+    assert procedure_document_types(procedure) == ["national_identity_card"]
+    prompt = build_prompt(procedure, page_count=1)
+    assert "eligibility_condition" not in prompt
+    assert "activity_name" not in prompt
