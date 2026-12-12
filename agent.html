@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="fr" dir="ltr"
+      data-title-fr="SAHLA — Espace agent"
+      data-title-ar="سهلة — فضاء الموظف">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <meta name="api-base-url" content="http://localhost:8000/api/v1">
+  <title>SAHLA — Espace agent</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="workflows.css">
+  <script>
+    (function () {
+      document.documentElement.classList.add("js");
+      try {
+        var theme = localStorage.getItem("sahla-theme");
+        if (theme !== "dark" && theme !== "light") {
+          theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.dataset.theme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = theme === "dark" ? "#041216" : "#f6f7f4";
+        var lang = localStorage.getItem("sahla-lang");
+        if (lang === "ar" || lang === "darija") {
+          document.documentElement.lang = "ar";
+          document.documentElement.dir = "rtl";
+        }
+      } catch (error) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
+</head>
+<body>
+  <canvas id="wave-bg" aria-hidden="true"></canvas>
+  <div class="page-shell">
+    <a class="skip-link" href="#main" data-i18n="skipLink">Aller au contenu</a>
+
+    <header class="container topbar">
+      <a class="brand" href="index.html" aria-label="SAHLA, accueil" data-i18n-aria-label="homeLabel">
+        <span class="brand-mark" aria-hidden="true">س</span>
+        <span>SAHLA</span>
+      </a>
+      <nav class="main-nav" id="main-nav" aria-label="Navigation principale" data-i18n-aria-label="mainNavLabel">
+        <a href="index.html" data-i18n="navHome">Accueil</a>
+        <a href="assistant.html" data-i18n="navAssistant">L’assistant</a>
+        <a href="dossier.html" data-flow-i18n="startFile">Créer un dossier</a>
+        <a href="agent.html" aria-current="page" data-flow-i18n="officerPortal">Espace agent</a>
+      </nav>
+      <div class="topbar-end">
+        <span class="secure-note" data-i18n="secureNote">Vos démarches, en toute simplicité</span>
+        <button class="button button-secondary button-small global-read" id="global-read" type="button" data-flow-i18n="readScreen">Lire l’écran</button>
+        <button class="icon-button theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Activer le thème sombre">
+          <span class="theme-icon theme-icon-moon" aria-hidden="true">🌙</span>
+          <span class="theme-icon theme-icon-sun" aria-hidden="true">☀️</span>
+        </button>
+        <div class="language-switch" role="group" aria-label="Choisir la langue" data-i18n-aria-label="languageGroupLabel">
+          <button type="button" data-language="fr" aria-pressed="true">FR</button>
+          <button type="button" data-language="ar" aria-pressed="false">ع</button>
+          <button type="button" data-language="darija" aria-pressed="false">دار</button>
+        </div>
+        <button class="icon-button nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Ouvrir le menu" data-i18n-aria-label="navMenuLabel">☰</button>
+      </div>
+    </header>
+
+    <div class="container notice" id="health-notice" role="status" aria-live="polite" hidden>
+      <div class="notice-inner">
+        <div class="notice-copy"><span class="notice-icon" aria-hidden="true">ⓘ</span><span id="health-message"></span></div>
+        <button id="health-retry" type="button" data-i18n="retry">Réessayer</button>
+      </div>
+    </div>
+
+    <main id="main">
+      <section class="workflow-section officer-section" aria-labelledby="officer-title">
+        <div class="container">
+          <div class="flow-message" id="officer-message" role="status" aria-live="polite" hidden></div>
+          <button class="button button-secondary top-action" id="officer-logout" type="button" hidden data-flow-i18n="logout">Déconnexion</button>
+
+          <form class="workflow-card officer-login" id="officer-login-form">
+            <div class="form-intro">
+              <div class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span><span data-flow-i18n="officerEyebrow">Espace agent</span></div>
+              <h1 id="officer-title" data-flow-i18n="officerTitle">Vérification au guichet</h1>
+              <p data-flow-i18n="officerIntro">Connectez-vous pour consulter un dossier et envoyer une liste complète des pièces manquantes.</p>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label for="officer-email" data-flow-i18n="email">Email</label><input id="officer-email" type="email" autocomplete="username" required></div>
+              <div class="field"><label for="officer-password" data-flow-i18n="password">Mot de passe</label><input id="officer-password" type="password" autocomplete="current-password" required></div>
+            </div>
+            <button class="button button-primary" type="submit" data-flow-i18n="login">Se connecter</button>
+          </form>
+
+          <div id="officer-workspace" hidden>
+            <form class="workflow-card officer-lookup" id="officer-lookup-form">
+              <div class="field"><label for="officer-case-code" data-flow-i18n="caseCode">Code du dossier</label><input id="officer-case-code" autocomplete="off" placeholder="SAH-XXXXXX" required></div>
+              <div class="inline-actions">
+                <button class="button button-primary" type="submit" data-flow-i18n="openCase">Ouvrir le dossier</button>
+                <button class="button button-secondary" id="start-scan" type="button" data-flow-i18n="scanQr">Scanner un QR code</button>
+              </div>
+              <video id="qr-video" class="qr-video" playsinline hidden></video>
+            </form>
+
+            <div id="officer-case-view" hidden>
+              <div class="officer-columns">
+                <section class="workflow-card"><h3 data-flow-i18n="officialRequirements">Exigences et sources</h3><div id="officer-requirements"></div></section>
+                <section class="workflow-card"><h3 data-flow-i18n="caseDocuments">Documents et vérifications</h3><div id="officer-documents"></div></section>
+              </div>
+              <div class="workflow-card officer-actions">
+                <div class="inline-actions">
+                  <button class="button button-primary" id="validate-case" type="button" data-flow-i18n="validate">Valider le dossier</button>
+                  <button class="button button-secondary" id="begin-missing-list" type="button" data-flow-i18n="sendMissing">Envoyer la liste des pièces manquantes</button>
+                </div>
+                <form id="missing-list-form" hidden>
+                  <h3 data-flow-i18n="missingPreviewTitle">Préparer la liste</h3>
+                  <div id="missing-requirements" class="checklist"></div>
+                  <label for="missing-free-text" data-flow-i18n="otherMissing">Autre pièce (en français)</label>
+                  <input id="missing-free-text" maxlength="300">
+                  <label for="missing-note" data-flow-i18n="noteFrench">Note en français (facultatif)</label>
+                  <textarea id="missing-note" rows="3" maxlength="1000"></textarea>
+                  <div id="missing-preview" class="missing-preview" hidden></div>
+                  <div class="inline-actions">
+                    <button class="button button-secondary" id="preview-missing" type="button" data-flow-i18n="preview">Aperçu</button>
+                    <button class="button button-primary" id="confirm-missing" type="submit" disabled data-flow-i18n="confirmSend">Confirmer l’envoi</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container footer-inner">
+        <div>
+          <span class="footer-brand">SAHLA</span>
+          <span class="footer-note" data-i18n="footerNote">Assistant d’information — les exigences sont issues du catalogue de procédures.</span>
+        </div>
+        <nav class="footer-nav" aria-label="Navigation principale" data-i18n-aria-label="mainNavLabel">
+          <a href="index.html" data-i18n="navHome">Accueil</a>
+          <a href="assistant.html" data-i18n="navAssistant">L’assistant</a>
+          <a href="dossier.html" data-flow-i18n="startFile">Créer un dossier</a>
+          <a href="agent.html" data-flow-i18n="officerPortal">Espace agent</a>
+        </nav>
+      </div>
+    </footer>
+    <div class="sr-only" id="page-status" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="workflows.js"></script>
+</body>
+</html>

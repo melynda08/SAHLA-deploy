@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="fr" dir="ltr"
+      data-title-fr="SAHLA — Vos démarches, plus simplement"
+      data-title-ar="سهلة — إجراءاتك، ببساطة">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <meta name="api-base-url" content="http://localhost:8000/api/v1">
+  <title>SAHLA — Vos démarches, plus simplement</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="workflows.css">
+  <script>
+    (function () {
+      document.documentElement.classList.add("js");
+      try {
+        var theme = localStorage.getItem("sahla-theme");
+        if (theme !== "dark" && theme !== "light") {
+          theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.dataset.theme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = theme === "dark" ? "#041216" : "#f6f7f4";
+        var lang = localStorage.getItem("sahla-lang");
+        if (lang === "ar" || lang === "darija") {
+          document.documentElement.lang = "ar";
+          document.documentElement.dir = "rtl";
+        }
+      } catch (error) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
+</head>
+<body>
+  <canvas id="wave-bg" aria-hidden="true"></canvas>
+  <div class="page-shell">
+    <a class="skip-link" href="#main" data-i18n="skipLink">Aller au contenu</a>
+
+    <header class="container topbar">
+      <a class="brand" href="index.html" aria-label="SAHLA, accueil" data-i18n-aria-label="homeLabel">
+        <span class="brand-mark" aria-hidden="true">س</span>
+        <span>SAHLA</span>
+      </a>
+      <nav class="main-nav" id="main-nav" aria-label="Navigation principale" data-i18n-aria-label="mainNavLabel">
+        <a href="index.html" aria-current="page" data-i18n="navHome">Accueil</a>
+        <a href="assistant.html" data-i18n="navAssistant">L’assistant</a>
+        <a href="dossier.html" data-flow-i18n="startFile">Créer un dossier</a>
+        <a href="agent.html" data-flow-i18n="officerPortal">Espace agent</a>
+      </nav>
+      <div class="topbar-end">
+        <span class="secure-note" data-i18n="secureNote">Vos démarches, en toute simplicité</span>
+        <button class="button button-secondary button-small global-read" id="global-read" type="button" data-flow-i18n="readScreen">Lire l’écran</button>
+        <button class="icon-button theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Activer le thème sombre">
+          <span class="theme-icon theme-icon-moon" aria-hidden="true">🌙</span>
+          <span class="theme-icon theme-icon-sun" aria-hidden="true">☀️</span>
+        </button>
+        <div class="language-switch" role="group" aria-label="Choisir la langue" data-i18n-aria-label="languageGroupLabel">
+          <button type="button" data-language="fr" aria-pressed="true">FR</button>
+          <button type="button" data-language="ar" aria-pressed="false">ع</button>
+          <button type="button" data-language="darija" aria-pressed="false">دار</button>
+        </div>
+        <button class="icon-button nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Ouvrir le menu" data-i18n-aria-label="navMenuLabel">☰</button>
+      </div>
+    </header>
+
+    <div class="container notice" id="health-notice" role="status" aria-live="polite" hidden>
+      <div class="notice-inner">
+        <div class="notice-copy"><span class="notice-icon" aria-hidden="true">ⓘ</span><span id="health-message"></span></div>
+        <button id="health-retry" type="button" data-i18n="retry">Réessayer</button>
+      </div>
+    </div>
+
+    <main id="main">
+      <!-- Hero : description du projet -->
+      <section class="container hero" aria-labelledby="hero-title">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span><span data-i18n="eyebrow">Assistant des démarches administratives</span></div>
+          <h1 id="hero-title"><span data-i18n="heroTitle">Les démarches publiques,</span><br><span class="hero-accent" data-i18n="heroAccent">plus simples.</span></h1>
+          <p class="hero-copy" data-i18n="heroCopy">Posez vos questions, comprenez les documents nécessaires et préparez votre dossier avec un accompagnement clair, en français, en arabe ou en darija.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="dossier.html"><span data-flow-i18n="startFile">Créer un dossier</span><span aria-hidden="true">→</span></a>
+            <a class="button button-secondary" href="agent.html"><span data-flow-i18n="officerPortal">Espace agent</span><span aria-hidden="true">→</span></a>
+            <a class="button button-secondary" href="assistant.html"><span data-i18n="askCta">Poser une question</span><span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div class="hero-art" aria-label="Les étapes pour préparer un dossier" data-i18n-aria-label="stepsAria">
+          <div class="art-card">
+            <span class="art-label" data-i18n="guideLabel">VOTRE PARCOURS</span>
+            <span class="art-title" data-i18n="guideTitle">Un dossier, étape par étape</span>
+            <div class="art-rule"></div>
+            <div class="art-step"><span class="step-number">1</span><span data-i18n="stepOne">Choisissez une démarche</span></div>
+            <div class="art-step"><span class="step-number">2</span><span data-i18n="stepTwo">Vérifiez les pièces à fournir</span></div>
+            <div class="art-step"><span class="step-number">3</span><span data-i18n="stepThree">Présentez votre dossier au guichet</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Services -->
+      <section class="container services reveal" aria-labelledby="services-title">
+        <div class="section-heading">
+          <h2 id="services-title" data-i18n="servicesTitle">Un accompagnement clair</h2>
+          <p data-i18n="servicesCopy">SAHLA vous aide à comprendre les étapes et à préparer les bonnes pièces, sans remplacer la décision de l’administration.</p>
+        </div>
+        <div class="service-grid">
+          <article class="service-card">
+            <span class="service-icon" aria-hidden="true">💬</span>
+            <h3 data-i18n="serviceAskTitle">Posez vos questions</h3>
+            <p data-i18n="serviceAskCopy">Obtenez une explication dans la langue de votre choix, avec les références disponibles.</p>
+          </article>
+          <article class="service-card">
+            <span class="service-icon" aria-hidden="true">📋</span>
+            <h3 data-i18n="serviceDocsTitle">Comprenez les pièces</h3>
+            <p data-i18n="serviceDocsCopy">Consultez les exigences et repérez les éléments indiqués comme restant à vérifier.</p>
+          </article>
+          <article class="service-card">
+            <span class="service-icon" aria-hidden="true">🏛️</span>
+            <h3 data-i18n="serviceCounterTitle">Gardez le contact humain</h3>
+            <p data-i18n="serviceCounterCopy">Pour une situation particulière, l’agent au guichet reste votre interlocuteur.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Pourquoi SAHLA -->
+      <section class="container trust reveal" aria-labelledby="trust-title">
+        <div class="section-heading">
+          <h2 id="trust-title" data-i18n="trustTitle">Pourquoi SAHLA ?</h2>
+          <p data-i18n="trustCopy">Un outil d’aide à la préparation, conçu pour être honnête sur ce qu’il sait et sur ce qu’il ne sait pas.</p>
+        </div>
+        <div class="trust-grid">
+          <article class="trust-card">
+            <span class="trust-icon" aria-hidden="true">🔎</span>
+            <h3 data-i18n="trust1Title">Des réponses sourcées</h3>
+            <p data-i18n="trust1Copy">Chaque exigence provient du catalogue des procédures, avec sa source quand elle est disponible.</p>
+          </article>
+          <article class="trust-card">
+            <span class="trust-icon" aria-hidden="true">⚠️</span>
+            <h3 data-i18n="trust2Title">L’incertitude est visible</h3>
+            <p data-i18n="trust2Copy">Les informations non confirmées sont signalées « à vérifier ». SAHLA ne présente rien comme officiellement vérifié.</p>
+          </article>
+          <article class="trust-card">
+            <span class="trust-icon" aria-hidden="true">🛡️</span>
+            <h3 data-i18n="trust3Title">Vos documents restent les vôtres</h3>
+            <p data-i18n="trust3Copy">Vos fichiers servent uniquement à l’analyse de votre dossier. Vous pouvez effacer votre dossier à tout moment.</p>
+          </article>
+          <article class="trust-card">
+            <span class="trust-icon" aria-hidden="true">🌍</span>
+            <h3 data-i18n="trust4Title">Trois langues, un seul service</h3>
+            <p data-i18n="trust4Copy">Français, arabe et darija : l’interface s’adapte entièrement, y compris en lecture de droite à gauche.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Accès rapide -->
+      <section class="container cta-wrap reveal" aria-labelledby="cta-title">
+        <div class="cta-band">
+          <h2 id="cta-title" data-i18n="ctaTitle">Prêt à préparer votre dossier ?</h2>
+          <p data-i18n="ctaCommence">Commencez en deux minutes : choisissez une démarche, ajoutez vos pièces et suivez l’état de votre dossier. Les agents disposent d’un espace dédié pour vérifier les dossiers.</p>
+          <div class="cta-actions">
+            <a class="button button-primary" href="dossier.html"><span data-flow-i18n="startFile">Créer un dossier</span><span aria-hidden="true">→</span></a>
+            <a class="button button-secondary" href="agent.html"><span data-flow-i18n="officerPortal">Espace agent</span><span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="container faq reveal" aria-labelledby="faq-title">
+        <div class="section-heading">
+          <h2 id="faq-title" data-i18n="faqTitle">Questions fréquentes</h2>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary data-i18n="faqQ1">SAHLA est-il un service officiel ?</summary>
+            <div class="faq-answer" data-i18n="faqA1">SAHLA est un assistant d’information. Il vous aide à comprendre les démarches et à préparer vos pièces, mais la décision appartient toujours à l’administration.</div>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="faqQ2">L’intelligence artificielle valide-t-elle mon dossier ?</summary>
+            <div class="faq-answer" data-i18n="faqA2">Non. L’IA explique et extrait les informations ; ce sont des règles de validation précises, exécutées côté serveur, qui déterminent l’état de votre dossier.</div>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="faqQ3">Puis-je poser des questions dans ma langue ?</summary>
+            <div class="faq-answer" data-i18n="faqA3">Oui. SAHLA répond en français, en arabe et en darija. L’interface bascule entièrement en lecture de droite à gauche pour l’arabe et la darija.</div>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container footer-inner">
+        <div>
+          <span class="footer-brand">SAHLA</span>
+          <span class="footer-note" data-i18n="footerNote">Assistant d’information — les exigences sont issues du catalogue de procédures.</span>
+        </div>
+        <nav class="footer-nav" aria-label="Navigation principale" data-i18n-aria-label="mainNavLabel">
+          <a href="index.html" data-i18n="navHome">Accueil</a>
+          <a href="assistant.html" data-i18n="navAssistant">L’assistant</a>
+          <a href="dossier.html" data-flow-i18n="startFile">Créer un dossier</a>
+          <a href="agent.html" data-flow-i18n="officerPortal">Espace agent</a>
+        </nav>
+      </div>
+    </footer>
+    <div class="sr-only" id="page-status" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="workflows.js"></script>
+</body>
+</html>

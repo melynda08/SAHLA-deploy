@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="fr" dir="ltr"
+      data-title-fr="SAHLA — L’assistant"
+      data-title-ar="سهلة — المساعد">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <meta name="api-base-url" content="http://localhost:8000/api/v1">
+  <title>SAHLA — L’assistant</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="workflows.css">
+  <script>
+    (function () {
+      document.documentElement.classList.add("js");
+      try {
+        var theme = localStorage.getItem("sahla-theme");
+        if (theme !== "dark" && theme !== "light") {
+          theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.dataset.theme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = theme === "dark" ? "#041216" : "#f6f7f4";
+        var lang = localStorage.getItem("sahla-lang");
+        if (lang === "ar" || lang === "darija") {
+          document.documentElement.lang = "ar";
+          document.documentElement.dir = "rtl";
+        }
+      } catch (error) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
+</head>
+<body>
+  <canvas id="wave-bg" aria-hidden="true"></canvas>
+  <div class="page-shell">
+    <a class="skip-link" href="#main" data-i18n="skipLink">Aller au contenu</a>
+
+    <header class="container topbar">
+      <a class="brand" href="index.html" aria-label="SAHLA, accueil" data-i18n-aria-label="homeLabel">
+        <span class="brand-mark" aria-hidden="true">س</span>
+        <span>SAHLA</span>
+      </a>
+      <nav class="main-nav" id="main-nav" aria-label="Navigation principale" data-i18n-aria-label="mainNavLabel">
+        <a href="index.html" data-i18n="navHome">Accueil</a>
+        <a href="assistant.html" aria-current="page" data-i18n="navAssistant">L’assistant</a>
+        <a href="dossier.html" data-flow-i18n="startFile">Créer un dossier</a>
+        <a href="agent.html" data-flow-i18n="officerPortal">Espace agent</a>
+      </nav>
+      <div class="topbar-end">
+        <span class="secure-note" data-i18n="secureNote">Vos démarches, en toute simplicité</span>
+        <button class="button button-secondary button-small global-read" id="global-read" type="button" data-flow-i18n="readScreen">Lire l’écran</button>
+        <button class="icon-button theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Activer le thème sombre">
+          <span class="theme-icon theme-icon-moon" aria-hidden="true">🌙</span>
+          <span class="theme-icon theme-icon-sun" aria-hidden="true">☀️</span>
+        </button>
+        <div class="language-switch" role="group" aria-label="Choisir la langue" data-i18n-aria-label="languageGroupLabel">
+          <button type="button" data-language="fr" aria-pressed="true">FR</button>
+          <button type="button" data-language="ar" aria-pressed="false">ع</button>
+          <button type="button" data-language="darija" aria-pressed="false">دار</button>
+        </div>
+        <button class="icon-button nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Ouvrir le menu" data-i18n-aria-label="navMenuLabel">☰</button>
+      </div>
+    </header>
+
+    <div class="container notice" id="health-notice" role="status" aria-live="polite" hidden>
+      <div class="notice-inner">
+        <div class="notice-copy"><span class="notice-icon" aria-hidden="true">ⓘ</span><span id="health-message"></span></div>
+        <button id="health-retry" type="button" data-i18n="retry">Réessayer</button>
+      </div>
+    </div>
+
+    <main id="main">
+      <section class="container page-hero" aria-labelledby="assistant-page-title">
+        <div class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span><span data-i18n="assistantEyebrow">Une réponse appuyée sur les sources</span></div>
+        <h1 id="assistant-page-title" data-i18n="assistantTitle">Une question sur vos démarches ?</h1>
+        <p data-i18n="assistantCopy">Posez votre question par écrit ou à la voix. Les réponses s’appuient sur le catalogue des procédures et indiquent les pièces qui restent à vérifier.</p>
+      </section>
+
+      <section class="container language-section reveal" id="languages" aria-labelledby="language-title">
+        <div class="section-heading">
+          <h2 id="language-title" data-i18n="languageTitle">Comment souhaitez-vous continuer ?</h2>
+          <p data-i18n="languageCopy">Choisissez votre langue. Les réponses et les informations du service s’afficheront dans cette langue quand elles sont disponibles.</p>
+        </div>
+        <div class="language-cards">
+          <button class="language-card" type="button" data-language="fr" aria-pressed="true" aria-label="Français">
+            <span class="language-symbol" aria-hidden="true">🇫🇷</span><span><span class="language-name">Français</span><span class="language-hint" data-i18n="frenchHint">Continuer en français</span></span><span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="language-card" type="button" data-language="ar" aria-pressed="false" aria-label="العربية">
+            <span class="language-symbol" aria-hidden="true">🇩🇿</span><span><span class="language-name" lang="ar" dir="rtl">العربية</span><span class="language-hint" data-i18n="arabicHint">متابعة باللغة العربية</span></span><span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="language-card" type="button" data-language="darija" aria-pressed="false" aria-label="الدارجة">
+            <span class="language-symbol" aria-hidden="true">🗣️</span><span><span class="language-name" lang="ar" dir="rtl">الدارجة</span><span class="language-hint" data-i18n="darijaHint">بالدارجة الجزائرية</span></span><span class="arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="assistant-section reveal" aria-labelledby="assistant-form-title">
+        <div class="container assistant-layout">
+          <div class="assistant-intro">
+            <h2 id="assistant-form-title" data-i18n="askTipsTitle">Bien poser sa question</h2>
+            <ul class="ask-tips">
+              <li data-i18n="askTip1">Indiquez la démarche concernée quand c’est possible.</li>
+              <li data-i18n="askTip2">Posez une question à la fois pour une réponse plus précise.</li>
+              <li data-i18n="askTip3">Ne saisissez ni numéro d’identité ni donnée sensible.</li>
+            </ul>
+            <div class="privacy-note"><span aria-hidden="true">◈</span><span data-i18n="privacyNote"><strong>Vos données restent limitées au nécessaire.</strong> Ne saisissez pas de numéro d’identité ni d’information sensible.</span></div>
+          </div>
+
+          <div class="assistant-card">
+            <form id="ask-form">
+              <div class="select-wrap">
+                <label class="field-label" for="procedure-select" data-i18n="procedureLabel">Démarche (facultatif)</label>
+                <select id="procedure-select" name="procedure_id">
+                  <option value="" data-i18n="allProcedures">Toutes les démarches</option>
+                </select>
+              </div>
+              <label class="field-label" for="question" data-i18n="questionLabel">Votre question</label>
+              <div class="question-wrap">
+                <input id="question" name="question" type="text" maxlength="1000" required autocomplete="off" placeholder="Ex. Quels documents dois-je préparer ?" data-i18n-placeholder="questionPlaceholder">
+                <button class="mic-button" id="mic-button" type="button" aria-label="Dicter ma question" title="Dicter ma question" data-i18n-title="dictateQuestion">🎙</button>
+                <button class="mic-settings-button" id="mic-settings-button" type="button" aria-label="Paramètres du microphone" aria-expanded="false" aria-controls="mic-settings" data-i18n-aria-label="micSettingsLabel" title="Paramètres du microphone" data-i18n-title="micSettingsLabel">⚙</button>
+              </div>
+              <div class="mic-settings" id="mic-settings" hidden>
+                <div class="mic-settings-heading">
+                  <strong data-i18n="micSettingsTitle">Paramètres du microphone</strong>
+                </div>
+                <label class="mic-settings-label" for="mic-device" data-i18n="micDeviceLabel">Microphone</label>
+                <select id="mic-device" name="mic_device">
+                  <option value="" data-i18n="micDefaultDevice">Microphone par défaut</option>
+                </select>
+                <label class="mic-settings-label" for="mic-gain"><span data-i18n="micGainLabel">Niveau d’entrée</span> <output id="mic-gain-output" for="mic-gain">100%</output></label>
+                <input class="mic-gain" id="mic-gain" type="range" min="0" max="200" step="5" value="100">
+                <div class="mic-test-row">
+                  <button class="button button-secondary button-small" id="mic-test-button" type="button" data-i18n="micTest">Tester le microphone</button>
+                  <div class="mic-level" role="meter" aria-label="Niveau du microphone" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="mic-level">
+                    <span id="mic-level-bar"></span>
+                  </div>
+                </div>
+                <p class="mic-settings-status" id="mic-settings-status" aria-live="polite"></p>
+              </div>
+              <div class="mic-help" id="mic-help" hidden role="alert">
+                <p class="mic-help-text" id="mic-help-text"></p>
+                <div class="mic-help-actions">
+                  <button class="button button-secondary button-small" id="mic-help-retry" type="button" data-i18n="retry">Réessayer</button>
+                  <button class="button button-secondary button-small" id="mic-help-tab" type="button" data-i18n="micOpenTab">Ouvrir dans un nouvel onglet</button>
+                </div>
+              </div>
+              <div class="form-actions">
+                <span class="form-hint" id="voice-status" aria-live="polite" data-i18n="voiceHint">Votre réponse s’affichera ici.</span>
+                <button class="button button-primary" id="ask-button" type="submit"><span data-i18n="sendQuestion">Envoyer la question</span><span aria-hidden="true">→</span></button>
+              </div>
+              <p class="form-error" id="ask-error" role="alert" hidden></p>
+            </form>
+
+            <section class="answer-panel" id="answer-panel" aria-live="polite" aria-atomic="true" hidden>
+              <div class="answer-topline">
+                <span class="answer-label" data-i18n="answerLabel">Réponse de SAHLA</span>
+                <button class="button button-secondary button-small" id="read-answer" type="button" aria-label="Lire la réponse à voix haute">🔊 <span data-i18n="readAloud">Écouter</span></button>
+              </div>
+              <p class="answer-text" id="answer-text"></p>
+              <div class="answer-meta" id="answer-meta"></div>
+              <div class="requirement-list" id="requirement-list"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container footer-inner">
+        <div>
+          <span class="footer-brand">SAHLA</span>
+          <span class="footer-note" data-i18n="footerNote">Assistant d’information — les exigences sont issues du catalogue de procédures.</span>
+        </div>
+        <nav class="footer-nav" aria-label="Navigation principale" data-i18n-aria-label="mainNavLabel">
+          <a href="index.html" data-i18n="navHome">Accueil</a>
+          <a href="assistant.html" data-i18n="navAssistant">L’assistant</a>
+          <a href="dossier.html" data-flow-i18n="startFile">Créer un dossier</a>
+          <a href="agent.html" data-flow-i18n="officerPortal">Espace agent</a>
+        </nav>
+      </div>
+    </footer>
+    <div class="sr-only" id="page-status" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="workflows.js"></script>
+</body>
+</html>

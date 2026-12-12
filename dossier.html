@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="fr" dir="ltr"
+      data-title-fr="SAHLA — Créer mon dossier"
+      data-title-ar="سهلة — إنشاء ملفي">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <meta name="api-base-url" content="http://localhost:8000/api/v1">
+  <title>SAHLA — Créer mon dossier</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="workflows.css">
+  <script>
+    (function () {
+      document.documentElement.classList.add("js");
+      try {
+        var theme = localStorage.getItem("sahla-theme");
+        if (theme !== "dark" && theme !== "light") {
+          theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.dataset.theme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = theme === "dark" ? "#041216" : "#f6f7f4";
+        var lang = localStorage.getItem("sahla-lang");
+        if (lang === "ar" || lang === "darija") {
+          document.documentElement.lang = "ar";
+          document.documentElement.dir = "rtl";
+        }
+      } catch (error) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
+</head>
+<body>
+  <canvas id="wave-bg" aria-hidden="true"></canvas>
+  <div class="page-shell">
+    <a class="skip-link" href="#main" data-i18n="skipLink">Aller au contenu</a>
+
+    <header class="container topbar">
+      <a class="brand" href="index.html" aria-label="SAHLA, accueil" data-i18n-aria-label="homeLabel">
+        <span class="brand-mark" aria-hidden="true">س</span>
+        <span>SAHLA</span>
+      </a>
+      <nav class="main-nav" id="main-nav" aria-label="Navigation principale" data-i18n-aria-label="mainNavLabel">
+        <a href="index.html" data-i18n="navHome">Accueil</a>
+        <a href="assistant.html" data-i18n="navAssistant">L’assistant</a>
+        <a href="dossier.html" aria-current="page" data-flow-i18n="startFile">Créer un dossier</a>
+        <a href="agent.html" data-flow-i18n="officerPortal">Espace agent</a>
+      </nav>
+      <div class="topbar-end">
+        <span class="secure-note" data-i18n="secureNote">Vos démarches, en toute simplicité</span>
+        <button class="button button-secondary button-small global-read" id="global-read" type="button" data-flow-i18n="readScreen">Lire l’écran</button>
+        <button class="icon-button theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Activer le thème sombre">
+          <span class="theme-icon theme-icon-moon" aria-hidden="true">🌙</span>
+          <span class="theme-icon theme-icon-sun" aria-hidden="true">☀️</span>
+        </button>
+        <div class="language-switch" role="group" aria-label="Choisir la langue" data-i18n-aria-label="languageGroupLabel">
+          <button type="button" data-language="fr" aria-pressed="true">FR</button>
+          <button type="button" data-language="ar" aria-pressed="false">ع</button>
+          <button type="button" data-language="darija" aria-pressed="false">دار</button>
+        </div>
+        <button class="icon-button nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Ouvrir le menu" data-i18n-aria-label="navMenuLabel">☰</button>
+      </div>
+    </header>
+
+    <div class="container notice" id="health-notice" role="status" aria-live="polite" hidden>
+      <div class="notice-inner">
+        <div class="notice-copy"><span class="notice-icon" aria-hidden="true">ⓘ</span><span id="health-message"></span></div>
+        <button id="health-retry" type="button" data-i18n="retry">Réessayer</button>
+      </div>
+    </div>
+
+    <main id="main">
+      <section class="workflow-section" aria-labelledby="case-flow-title">
+        <div class="container">
+          <div class="flow-message" id="citizen-message" role="status" aria-live="polite" hidden></div>
+          <button class="button button-secondary top-action" id="resume-case" type="button" hidden data-flow-i18n="resumeCase">Reprendre mon dossier</button>
+
+          <form class="workflow-card case-form" id="case-form">
+            <div class="form-intro">
+              <div class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span><span data-flow-i18n="citizenEyebrow">Espace citoyen</span></div>
+              <h1 id="case-flow-title" data-flow-i18n="caseFlowTitle">Préparez votre dossier</h1>
+              <p data-flow-i18n="caseFlowIntro">Choisissez une démarche pour commencer. Votre code de dossier reste sur cet appareil.</p>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="case-procedure" data-flow-i18n="procedure">Démarche</label>
+                <select id="case-procedure" name="procedure_id" required>
+                  <option value="" data-flow-i18n="chooseProcedure">Choisissez une démarche</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="citizen-name-latin" data-flow-i18n="nameLatin">Nom (alphabet latin)</label>
+                <input id="citizen-name-latin" name="citizen_name_latin" autocomplete="name" minlength="2" maxlength="120" required>
+              </div>
+              <div class="field">
+                <label for="citizen-name-arabic" data-flow-i18n="nameArabic">Nom en arabe (facultatif)</label>
+                <input id="citizen-name-arabic" name="citizen_name_arabic" dir="rtl" lang="ar" maxlength="120">
+              </div>
+            </div>
+            <button class="button button-primary" type="submit" data-flow-i18n="createCase">Créer mon dossier</button>
+          </form>
+
+          <div id="case-workspace" hidden>
+            <div class="workflow-card case-summary">
+              <div>
+                <span class="eyebrow" data-flow-i18n="yourCase">Votre dossier</span>
+                <strong id="case-code-display" class="case-code"></strong>
+                <p id="case-name-display" class="muted"></p>
+              </div>
+              <div class="case-summary-actions">
+                <span id="case-status-display" class="status-pill"></span>
+                <button class="button button-secondary button-small" id="clear-case" type="button" data-flow-i18n="clearCase">Effacer ce dossier</button>
+              </div>
+            </div>
+
+            <section class="workflow-card" aria-labelledby="requirements-title">
+              <div class="card-heading">
+                <div><h3 id="requirements-title" data-flow-i18n="checklistTitle">Liste des pièces</h3><p class="muted" data-flow-i18n="checklistHint">Les exigences non vérifiées sont signalées.</p></div>
+                <button class="button button-secondary button-small" id="refresh-case" type="button" data-flow-i18n="refresh">Actualiser</button>
+              </div>
+              <div id="requirement-checklist" class="checklist" aria-live="polite"></div>
+              <div id="bring-in-person" class="bring-in-person" hidden></div>
+            </section>
+
+            <section class="workflow-card" aria-labelledby="documents-title">
+              <div class="card-heading">
+                <div><h3 id="documents-title" data-flow-i18n="documentsTitle">Mes documents</h3><p class="muted" data-flow-i18n="documentsHint">Ajoutez de 1 à 10 pages du même document.</p></div>
+                <button class="button button-secondary button-small" id="show-demo-documents" type="button" data-flow-i18n="tryDemo">Essayer les documents de démonstration</button>
+              </div>
+              <form id="upload-form" class="upload-form">
+                <label class="upload-drop" for="document-files">
+                  <span class="upload-symbol" aria-hidden="true">＋</span>
+                  <span data-flow-i18n="uploadLabel">Choisir ou photographier des pages</span>
+                  <span class="muted" data-flow-i18n="uploadHint">PDF, JPEG, PNG ou WEBP · maximum 10 Mo par fichier</span>
+                </label>
+                <input id="document-files" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" capture="environment" multiple hidden>
+                <div id="selected-files" class="selected-files" aria-live="polite"></div>
+                <button class="button button-primary" id="upload-submit" type="submit" disabled data-flow-i18n="upload">Téléverser et analyser</button>
+              </form>
+              <div id="demo-document-list" class="demo-document-list" hidden></div>
+              <div id="document-list" class="document-list" aria-live="polite"></div>
+            </section>
+
+            <section class="workflow-card verdict-card" aria-labelledby="verdict-title">
+              <div class="card-heading">
+                <div><h3 id="verdict-title" data-flow-i18n="verdictTitle">État du dossier</h3><p id="verdict-summary" class="muted" data-flow-i18n="verdictEmpty">Ajoutez un document pour commencer la vérification.</p></div>
+                <button class="button button-secondary button-small" id="read-verdict" type="button" data-flow-i18n="readAloud">Lire à voix haute</button>
+              </div>
+              <div id="verdict-items" class="verdict-list" aria-live="polite"></div>
+              <div id="officer-missing-list" class="missing-citizen" hidden></div>
+              <div id="qr-panel" class="qr-panel" hidden>
+                <div>
+                  <span class="success-mark" aria-hidden="true">✓</span>
+                  <h3 data-flow-i18n="dossierReady">Votre dossier est prêt</h3>
+                  <p data-flow-i18n="showAtCounter">Présentez ce QR code au guichet.</p>
+                  <strong id="qr-case-code" class="case-code"></strong>
+                </div>
+                <canvas id="qr-canvas" width="240" height="240" aria-label="QR code du dossier"></canvas>
+                <button class="button button-primary" id="issue-qr" type="button" data-flow-i18n="showQr">Afficher mon QR code</button>
+              </div>
+            </section>
+
+            <section class="workflow-card" aria-labelledby="reminders-title">
+              <div class="card-heading">
+                <div>
+                  <h3 id="reminders-title"><span data-flow-i18n="deadlinesTitle">Échéances et rappels</span><span class="pending-badge" data-flow-i18n="pendingService">Service pas encore connecté</span></h3>
+                  <p class="muted" data-flow-i18n="deadlinesHint">Consultez les dates disponibles et ajoutez-les à votre calendrier.</p>
+                </div>
+                <button class="button button-secondary button-small" id="load-deadlines" type="button" data-flow-i18n="loadDeadlines">Voir les échéances</button>
+              </div>
+              <div id="deadline-list" class="deadline-list"></div>
+            </section>
+
+            <section class="workflow-card" aria-labelledby="signature-title">
+              <div class="card-heading">
+                <div>
+                  <h3 id="signature-title"><span data-flow-i18n="signatureTitle">Signature (optionnelle)</span><span class="pending-badge" data-flow-i18n="pendingService">Service pas encore connecté</span></h3>
+                  <p class="muted" data-flow-i18n="signatureHint">Signez dans la zone, puis enregistrez votre signature.</p>
+                </div>
+              </div>
+              <canvas id="signature-canvas" class="signature-canvas" width="900" height="240" aria-label="Zone de signature"></canvas>
+              <div class="inline-actions" style="margin-top: 12px;">
+                <button class="button button-secondary button-small" id="clear-signature" type="button" data-flow-i18n="clearSignature">Effacer</button>
+                <button class="button button-primary button-small" id="save-signature" type="button" data-flow-i18n="saveSignature">Enregistrer la signature</button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container footer-inner">
+        <div>
+          <span class="footer-brand">SAHLA</span>
+          <span class="footer-note" data-i18n="footerNote">Assistant d’information — les exigences sont issues du catalogue de procédures.</span>
+        </div>
+        <nav class="footer-nav" aria-label="Navigation principale" data-i18n-aria-label="mainNavLabel">
+          <a href="index.html" data-i18n="navHome">Accueil</a>
+          <a href="assistant.html" data-i18n="navAssistant">L’assistant</a>
+          <a href="dossier.html" data-flow-i18n="startFile">Créer un dossier</a>
+          <a href="agent.html" data-flow-i18n="officerPortal">Espace agent</a>
+        </nav>
+      </div>
+    </footer>
+    <div class="sr-only" id="page-status" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="workflows.js"></script>
+</body>
+</html>
