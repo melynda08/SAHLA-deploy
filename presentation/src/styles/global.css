@@ -1,0 +1,205 @@
+/* SAHLA Global Layout & 16:9 Presentation Stage */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-obsidian);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  user-select: none;
+}
+
+/* Fullscreen presentation viewport */
+.presentation-viewport {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg-obsidian);
+}
+
+/* WebGL Living Background Canvas covers entire viewport seamlessly */
+.bg-canvas-layer {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Subtle vignette overlay to protect foreground text legibility while preserving wave visibility */
+.bg-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 85% 78% at 50% 50%, rgba(5, 11, 13, 0.08) 0%, rgba(5, 11, 13, 0.52) 100%),
+    linear-gradient(180deg, rgba(5, 11, 13, 0.36) 0%, rgba(5, 11, 13, 0.04) 22%, rgba(5, 11, 13, 0.04) 80%, rgba(5, 11, 13, 0.44) 100%);
+}
+
+/* Proportional 16:9 Stage with Container Queries so all typography & geometry scale identically */
+.stage-16x9 {
+  position: relative;
+  z-index: 2;
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: min(100vh, calc(100vw * 9 / 16));
+  aspect-ratio: 16 / 9;
+  container-type: size;
+  container-name: slide-stage;
+  overflow: hidden;
+}
+
+/* Standard inner slide padding inside 16:9 frame */
+.slide-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 5.2cqh 6.2cqw 6.8cqh 6.2cqw;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Consistent Top Header Region across content slides (Slides 02–08) */
+.slide-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7cqh;
+  margin-bottom: 3.4cqh;
+  flex-shrink: 0;
+}
+
+.slide-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.78cqw;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent-highlight);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75cqw;
+  opacity: 0.9;
+}
+
+.slide-eyebrow-line {
+  display: inline-block;
+  width: 2cqw;
+  height: 1px;
+  background: linear-gradient(90deg, var(--accent-highlight), transparent);
+}
+
+.slide-title {
+  font-family: var(--font-display);
+  font-size: 2.75cqw;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+}
+
+.slide-subtitle {
+  font-family: var(--font-body);
+  font-size: 1.18cqw;
+  font-weight: 300;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  margin-top: 0.2cqh;
+}
+
+/* Restrained Glass Surfaces */
+.glass-panel {
+  background: var(--glass-surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: 0.55cqw;
+}
+
+.glass-panel-subtle {
+  background: var(--glass-surface-subtle);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(131, 201, 189, 0.11);
+  border-radius: 0.5cqw;
+}
+
+.glass-panel-strong {
+  background: var(--glass-surface-strong);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: 0.55cqw;
+}
+
+/* Monospace step/index badges */
+.mono-index {
+  font-family: var(--font-mono);
+  font-size: 0.78cqw;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--accent-highlight);
+}
+
+.mono-index-warm {
+  font-family: var(--font-mono);
+  font-size: 0.78cqw;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--accent-warm);
+}
+
+/* Subtle horizontal divider */
+.accent-rule {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(131, 201, 189, 0.45), rgba(131, 201, 189, 0.08) 65%, transparent);
+}
+
+.accent-rule-warm {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(213, 183, 122, 0.5), rgba(213, 183, 122, 0.1) 65%, transparent);
+}
+
+/* Closing statement anchor bar */
+.closing-band {
+  margin-top: auto;
+  padding-top: 2.2cqh;
+  border-top: 1px solid rgba(131, 201, 189, 0.16);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2cqw;
+}
+
+/* Interactive cursor hint only on clickable elements */
+button {
+  font-family: inherit;
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 1px solid var(--accent-highlight);
+  outline-offset: 2px;
+}

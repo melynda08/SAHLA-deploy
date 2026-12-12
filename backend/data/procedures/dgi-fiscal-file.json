@@ -1,0 +1,131 @@
+{
+  "id": "dgi-fiscal-file",
+  "agency": "DGI",
+  "title": {
+    "fr": "Ouverture du dossier fiscal — personne physique",
+    "ar": "فتح الملف الجبائي — شخص طبيعي",
+    "darija": "فتح الملف الجبائي — شخص طبيعي"
+  },
+  "summary": {
+    "fr": "La page DGI « Ouverture du dossier fiscal — Personnes physiques » indique le dépôt du dossier auprès du service gestionnaire compétent (DGE, CDI, CPI ou inspection des impôts) et énumère les pièces ci-dessous. La déclaration G n°8 est à souscrire dans les 30 jours du début de l’activité. Vérifier l’applicabilité au statut précis du demandeur avant usage comme conseil personnalisé.",
+    "ar": "تذكر صفحة المديرية «فتح الملف الجبائي — الأشخاص الطبيعيون» إيداع الملف لدى المصلحة المختصة (DGE أو CDI أو CPI أو مفتشية الضرائب) وتعرض الوثائق أدناه. يجب إيداع تصريح الوجود G رقم 8 خلال 30 يوماً من بداية النشاط. يجب التحقق من انطباق ذلك على وضعية صاحب الطلب قبل تقديمه كنصيحة شخصية.",
+    "darija": "صفحة المديرية تذكر فتح الملف الجبائي للأشخاص الطبيعيين والوثائق المطلوبة، وتقول بلي تصريح G رقم 8 يتدار خلال 30 يوم من بداية النشاط. لازم تتأكد واش تنطبق القائمة على الحالة تاع الشخص قبل ما تعطيه نصيحة خاصة."
+  },
+  "requirements": [
+    {
+      "id": "req-dgi-g8",
+      "document_type": "declaration_existence_g8",
+      "label": {
+        "fr": "Déclaration d’existence — série G n°8",
+        "ar": "تصريح بالوجود — سلسلة G رقم 8",
+        "darija": "تصريح بالوجود — سلسلة G رقم 8"
+      },
+      "required": true,
+      "max_age_days": null,
+      "must_not_be_expired": false,
+      "required_fields": [],
+      "notes": {
+"fr": "La page DGI indique que la déclaration d’existence série G n°8 est souscrite dans les 30 jours suivant le début de l’activité. Capture de la page officielle fournie par l’équipe; lien direct ajouté. Vérifier l’applicabilité au cas traité.",
+          "ar": "تذكر صفحة المديرية إيداع تصريح الوجود سلسلة G رقم 8 خلال 30 يوماً من بداية النشاط. قدم الفريق صورة الصفحة الرسمية؛ يجب تأكيد الرابط الدائم ومدى انطباق الشرط على الحالة.",
+          "darija": "صفحة المديرية تقول تصريح G رقم 8 يتدار خلال 30 يوم من بداية النشاط. الفريق عطى صورة الصفحة؛ لازم نأكدو الرابط ونشوفو واش ينطبق على الحالة."
+      },
+      "source": {
+        "title": "DGI — Ouverture du dossier fiscal > Dossier administratif > Personnes physiques",
+        "url": "https://mfdgi.gov.dz/fr/professionnels/nouveau-contribuable-fr/ouvrir-dossier-fiscal",
+        "reference": "Capture d’écran fournie par l’équipe; lien direct vers la page officielle ajouté. Vérifier l’applicabilité au statut traité avant publication.",
+        "consulted_on": "2026-12-11"
+      },
+      "status": "to_verify",
+      "verified_by": null
+    },
+    {
+      "id": "req-dgi-proof-activity",
+      "document_type": "proof_of_activity",
+      "label": {
+        "fr": "Justificatif d’exercice de l’activité",
+        "ar": "ما يثبت ممارسة النشاط",
+        "darija": "ما يثبت النشاط"
+      },
+      "required": true,
+      "max_age_days": null,
+      "must_not_be_expired": false,
+      "required_fields": [],
+      "notes": {
+"fr": "La page DGI cite comme justificatifs possibles le registre de commerce, la carte d’artisan, l’agrément ou la carte d’auto-entrepreneur, entre autres. Capture officielle fournie par l’équipe; confirmer l’URL permanente et l’applicabilité au cas traité.",
+          "ar": "تذكر صفحة المديرية من بين إثباتات النشاط السجل التجاري وبطاقة الحرفي والاعتماد وبطاقة المقاول الذاتي. قدم الفريق صورة الصفحة الرسمية؛ يجب تأكيد الرابط الدائم ومدى انطباقها على الحالة.",
+          "darija": "صفحة المديرية تذكر السجل التجاري، بطاقة الحرفي، الاعتماد، ولا بطاقة المقاول الذاتي كأمثلة. لازم نأكدو الرابط واش تنطبق على الحالة."
+      },
+      "source": {
+        "title": "DGI — Ouverture du dossier fiscal > Dossier administratif > Personnes physiques",
+        "url": "https://mfdgi.gov.dz/fr/professionnels/nouveau-contribuable-fr/ouvrir-dossier-fiscal",
+        "reference": "Capture d’écran fournie par l’équipe; lien direct vers la page officielle ajouté. Vérifier l’applicabilité au statut traité avant publication.",
+        "consulted_on": "2026-12-11"
+      },
+      "status": "to_verify",
+      "verified_by": null
+    },
+    {
+      "id": "req-dgi-birth-certificate",
+      "document_type": "birth_certificate",
+      "label": { "fr": "Acte de naissance", "ar": "شهادة الميلاد", "darija": null },
+      "required": true,
+      "max_age_days": null,
+      "must_not_be_expired": false,
+      "required_fields": [],
+      "notes": { "fr": "Visible dans la capture fournie; exigence actuelle à vérifier auprès de la DGI.", "ar": "مذكور في الصورة المرفقة؛ يجب التحقق من الشرط الحالي لدى المديرية.", "darija": null },
+      "source": { "title": "DGI — Ouverture du dossier fiscal > Dossier administratif > Personnes physiques",
+        "url": "https://mfdgi.gov.dz/fr/professionnels/nouveau-contribuable-fr/ouvrir-dossier-fiscal",
+        "reference": "Capture d’écran fournie par l’équipe; lien direct vers la page officielle ajouté. Vérifier l’applicabilité au statut traité avant publication.", "consulted_on": "2026-12-11" },
+      "status": "to_verify",
+      "verified_by": null
+    },
+    {
+      "id": "req-dgi-national-id",
+      "document_type": "national_identity_card",
+      "label": { "fr": "Copie de la carte nationale d’identité", "ar": "نسخة من بطاقة التعريف الوطنية", "darija": null },
+      "required": true,
+      "max_age_days": null,
+      "must_not_be_expired": true,
+      "required_fields": [],
+      "notes": { "fr": "Visible dans la capture fournie; exigence actuelle à vérifier auprès de la DGI.", "ar": "مذكور في الصورة المرفقة؛ يجب التحقق من الشرط الحالي لدى المديرية.", "darija": null },
+      "source": { "title": "DGI — Ouverture du dossier fiscal > Dossier administratif > Personnes physiques",
+        "url": "https://mfdgi.gov.dz/fr/professionnels/nouveau-contribuable-fr/ouvrir-dossier-fiscal",
+        "reference": "Capture d’écran fournie par l’équipe; lien direct vers la page officielle ajouté. Vérifier l’applicabilité au statut traité avant publication.", "consulted_on": "2026-12-11" },
+      "status": "to_verify",
+      "verified_by": null
+    },
+    {
+      "id": "req-dgi-residence-certificate",
+      "document_type": "residence_certificate",
+      "label": { "fr": "Certificat de résidence", "ar": "شهادة الإقامة", "darija": null },
+      "required": true,
+      "max_age_days": null,
+      "must_not_be_expired": false,
+      "required_fields": [],
+      "notes": { "fr": "Visible dans la capture fournie; exigence actuelle à vérifier auprès de la DGI.", "ar": "مذكور في الصورة المرفقة؛ يجب التحقق من الشرط الحالي لدى المديرية.", "darija": null },
+      "source": { "title": "DGI — Ouverture du dossier fiscal > Dossier administratif > Personnes physiques",
+        "url": "https://mfdgi.gov.dz/fr/professionnels/nouveau-contribuable-fr/ouvrir-dossier-fiscal",
+        "reference": "Capture d’écran fournie par l’équipe; lien direct vers la page officielle ajouté. Vérifier l’applicabilité au statut traité avant publication.", "consulted_on": "2026-12-11" },
+      "status": "to_verify",
+      "verified_by": null
+    },
+    {
+      "id": "req-dgi-premises-proof",
+      "document_type": "premises_proof",
+      "label": { "fr": "Contrat de location ou titre de propriété du local", "ar": "عقد إيجار أو سند ملكية المحل", "darija": null },
+      "required": true,
+      "max_age_days": null,
+      "must_not_be_expired": false,
+      "required_fields": [],
+      "notes": { "fr": "Visible dans la capture fournie; exigence actuelle à vérifier auprès de la DGI.", "ar": "مذكور في الصورة المرفقة؛ يجب التحقق من الشرط الحالي لدى المديرية.", "darija": null },
+      "source": { "title": "DGI — Ouverture du dossier fiscal > Dossier administratif > Personnes physiques",
+        "url": "https://mfdgi.gov.dz/fr/professionnels/nouveau-contribuable-fr/ouvrir-dossier-fiscal",
+        "reference": "Capture d’écran fournie par l’équipe; lien direct vers la page officielle ajouté. Vérifier l’applicabilité au statut traité avant publication.", "consulted_on": "2026-12-11" },
+      "status": "to_verify",
+      "verified_by": null
+    }
+  ],
+  "bring_in_person": [],
+  "data_status": "to_verify",
+  "updated_at": "2026-12-11T12:00:00Z"
+}

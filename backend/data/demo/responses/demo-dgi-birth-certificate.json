@@ -1,0 +1,26 @@
+{
+  "kind": "document_extraction",
+  "demo_document_id": "demo-dgi-birth-certificate",
+  "procedure_id": "dgi-fiscal-file",
+  "model": "gemini-3.5-flash",
+  "prompt_version": "extract_document_v1",
+  "recorded_at": "2026-12-11T20:29:47+00:00",
+  "files": [
+    "acte-de-naissance.jpg"
+  ],
+  "file_sha256": [
+    "558f4267ab161cbe569c902f70c8cc37937ee33f4c9cb8c47351cd17d8c18f68"
+  ],
+  "extraction": {
+    "document_type": "birth_certificate",
+    "readable": true,
+    "unreadable_reason": null,
+    "name_on_document_raw": "BENALI Fatma",
+    "issue_date_raw": "20/11/2026",
+    "expiry_date_raw": null,
+    "issuing_authority": "Commune de Bab El Oued (fictive pour la démo)",
+    "fields": [],
+    "handwritten": false,
+    "confidence": "high"
+  }
+}

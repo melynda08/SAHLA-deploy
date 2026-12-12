@@ -1,0 +1,99 @@
+{
+  "id": "anae-registration",
+  "agency": "ANAE",
+  "title": {
+    "fr": "Inscription au registre national de l’auto-entrepreneur",
+    "ar": "التسجيل في السجل الوطني للمقاول الذاتي",
+    "darija": "التسجيل كمقاول ذاتي"
+  },
+  "summary": {
+    "fr": "L’inscription concerne les personnes ayant atteint l’âge légal de travail, de nationalité algérienne (ou étrangères résidant conformément à la réglementation) et exerçant une activité figurant dans la liste officielle des activités éligibles. Les demandes se font sur la plateforme ANAE.",
+    "ar": "يشترط بلوغ السن القانونية للعمل، والجنسية الجزائرية أو الإقامة وفق التشريع، وممارسة نشاط مدرج في قائمة الأنشطة المؤهلة. يتم التسجيل عبر منصة الوكالة.",
+    "darija": "لازم تكون وصلت لسنّ الخدمة، جزائري ولا مقيم قانونيا، ونشاطك يكون في القائمة المؤهلة. التسجيل يكون في منصة الوكالة."
+  },
+  "requirements": [
+    {
+      "id": "req-legal-working-age",
+      "document_type": "eligibility_condition",
+      "label": {
+        "fr": "Avoir l’âge légal de travail (condition, pas une pièce à téléverser)",
+        "ar": "بلوغ السن القانونية للعمل (شرط، وليس وثيقة للرفع)",
+        "darija": "تكون وصلت لسنّ الخدمة القانوني (شرط، ماشي وثيقة ترفعها)"
+      },
+      "required": true,
+      "max_age_days": null,
+      "must_not_be_expired": false,
+      "required_fields": [],
+      "notes": {
+        "fr": "L’ANAE publie trois conditions d’inscription : âge légal de travail, nationalité algérienne ou résidence conforme, activité figurant dans la liste éligible. Ce sont des conditions, pas une liste de pièces justificatives.",
+        "ar": "تنشر الوكالة ثلاثة شروط: بلوغ سن العمل، الجنسية الجزائرية أو الإقامة وفق التشريع، وممارسة نشاط مؤهل. هذه شروط وليست قائمة وثائق.",
+        "darija": "الوكالة تذكر ثلاثة شروط: سنّ الخدمة، الجنسية ولا الإقامة القانونية، والنشاط يكون مؤهل. هادو شروط ماشي وثائق."
+      },
+      "source": {
+        "title": "الوكالة الوطنية للمقاول الذاتي — التسجيل والشروط",
+        "url": "https://www.anae.dz/",
+        "reference": null,
+        "consulted_on": "2026-12-11"
+      },
+      "status": "to_verify",
+      "verified_by": null
+    },
+    {
+      "id": "req-nationality-or-residence",
+      "document_type": "eligibility_condition",
+      "label": {
+        "fr": "Nationalité algérienne, ou résidence conforme à la réglementation (condition, pas une pièce à téléverser)",
+        "ar": "الجنسية الجزائرية أو الإقامة وفق التشريع (شرط، وليس وثيقة للرفع)",
+        "darija": "تكون جزائري، ولا مقيم قانونيا (شرط، ماشي وثيقة ترفعها)"
+      },
+      "required": true,
+      "max_age_days": null,
+      "must_not_be_expired": false,
+      "required_fields": [],
+      "notes": {
+        "fr": "L’ANAE publie trois conditions d’inscription : âge légal de travail, nationalité algérienne ou résidence conforme, activité figurant dans la liste éligible. Ce sont des conditions, pas une liste de pièces justificatives.",
+        "ar": "تنشر الوكالة ثلاثة شروط: بلوغ سن العمل، الجنسية الجزائرية أو الإقامة وفق التشريع، وممارسة نشاط مؤهل. هذه شروط وليست قائمة وثائق.",
+        "darija": "الوكالة تذكر ثلاثة شروط: سنّ الخدمة، الجنسية ولا الإقامة القانونية، والنشاط يكون مؤهل. هادو شروط ماشي وثائق."
+      },
+      "source": {
+        "title": "الوكالة الوطنية للمقاول الذاتي — التسجيل والشروط",
+        "url": "https://www.anae.dz/",
+        "reference": null,
+        "consulted_on": "2026-12-11"
+      },
+      "status": "to_verify",
+      "verified_by": null
+    },
+    {
+      "id": "req-eligible-activity",
+      "document_type": "eligibility_condition",
+      "label": {
+        "fr": "Activité inscrite dans la liste officielle (condition, pas une pièce à téléverser)",
+        "ar": "النشاط مدرج في القائمة الرسمية (شرط، وليس وثيقة للرفع)",
+        "darija": "النشاط يكون في القائمة الرسمية (شرط، ماشي وثيقة ترفعها)"
+      },
+      "required": true,
+      "max_age_days": null,
+      "must_not_be_expired": false,
+      "required_fields": [
+        "activity_name"
+      ],
+      "notes": {
+        "fr": "L’ANAE publie trois conditions d’inscription : âge légal de travail, nationalité algérienne ou résidence conforme, activité figurant dans la liste éligible. Ce sont des conditions, pas une liste de pièces justificatives.",
+        "ar": "تنشر الوكالة ثلاثة شروط: بلوغ سن العمل، الجنسية الجزائرية أو الإقامة وفق التشريع، وممارسة نشاط مؤهل. هذه شروط وليست قائمة وثائق.",
+        "darija": "الوكالة تذكر ثلاثة شروط: سنّ الخدمة، الجنسية ولا الإقامة القانونية، والنشاط يكون مؤهل. هادو شروط ماشي وثائق."
+      },
+      "source": {
+        "title": "الوكالة الوطنية للمقاول الذاتي — التسجيل والشروط",
+        "url": "https://www.anae.dz/",
+        "reference": null,
+        "consulted_on": "2026-12-11"
+      },
+      "status": "to_verify",
+      "verified_by": null
+    }
+  ],
+  "bring_in_person": [],
+  "data_status": "to_verify",
+  "updated_at": "2026-12-11T12:00:00Z"
+}

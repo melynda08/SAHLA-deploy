@@ -1,0 +1,37 @@
+{
+  "demo-dgi-id-card-expired": {
+    "fr": "Carte d’identité (expirée)",
+    "ar": "بطاقة التعريف (منتهية الصلاحية)",
+    "darija": "بطاقة التعريف (فاتت صلاحيتها)"
+  },
+  "demo-dgi-id-card-valid": {
+    "fr": "Carte d’identité (valide)",
+    "ar": "بطاقة التعريف (صالحة)",
+    "darija": "بطاقة التعريف (صالحة)"
+  },
+  "demo-dgi-birth-certificate": {
+    "fr": "Acte de naissance (prénom écrit « Fatma »)",
+    "ar": "شهادة الميلاد (الاسم مكتوب Fatma)",
+    "darija": "شهادة الميلاد (الاسم مكتوب Fatma)"
+  },
+  "demo-dgi-residence-certificate": {
+    "fr": "Certificat de résidence",
+    "ar": "شهادة الإقامة",
+    "darija": "شهادة الإقامة"
+  },
+  "demo-dgi-g8": {
+    "fr": "Déclaration d’existence G n°8",
+    "ar": "تصريح الوجود G رقم 8",
+    "darija": "تصريح الوجود G رقم 8"
+  },
+  "demo-dgi-proof-activity": {
+    "fr": "Carte d’auto-entrepreneur",
+    "ar": "بطاقة المقاول الذاتي",
+    "darija": "بطاقة المقاول الذاتي"
+  },
+  "demo-dgi-premises-proof": {
+    "fr": "Contrat de location du local",
+    "ar": "عقد إيجار المحل",
+    "darija": "عقد كراء المحل"
+  }
+}

@@ -1,0 +1,1191 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <meta name="api-base-url" content="http://localhost:8000/api/v1">
+  <title>SAHLA — Vos démarches, plus simplement</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Readex+Pro:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="workflows.css">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f6f7f4;
+      --band: #eef2ef;
+      --surface: #ffffff;
+      --raised: #f2f5f3;
+      --ink: #17352f;
+      --secondary: #4c5f57;
+      --muted: #64746d;
+      --line: rgba(23, 53, 47, .10);
+      --line-strong: rgba(23, 53, 47, .20);
+      --green: #176b52;
+      --green-dark: #10513f;
+      --mint: #e6f2eb;
+      --white: #fff;
+      --amber: #80530b;
+      --amber-bg: #fff4d8;
+      --red: #9c3434;
+      --red-bg: #fbeeed;
+      --positive: #1f7a4d;
+      --shadow: 0 1px 2px rgba(23, 53, 47, .05);
+      --float: 0 8px 24px rgba(23, 53, 47, .06);
+      --ease: cubic-bezier(.22, 1, .36, 1);
+      --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+      font-family: "Readex Pro", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      min-width: 320px;
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    [dir="rtl"] body { font-size: 16px; line-height: 1.7; }
+    h1, h2, h3, h4 { font-weight: 500; }
+    strong, b { font-weight: 600; }
+    button, input, select, textarea { font: inherit; }
+    button, a, select { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 2px;
+    }
+
+    .icon { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    [dir="rtl"] .icon-dir { transform: scaleX(-1); }
+
+    .page-shell { min-height: 100vh; overflow: hidden; }
+    .container { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 72px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--green);
+      color: white;
+      font-size: 17px;
+      font-weight: 500;
+    }
+
+    .topbar-end { display: flex; align-items: center; gap: 16px; }
+    .secure-note { color: var(--muted); font-size: 13px; }
+    .language-switch { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+
+    .language-switch button {
+      min-width: 44px;
+      min-height: 32px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background-color .15s var(--ease), color .15s var(--ease);
+    }
+
+    .language-switch button:hover { color: var(--ink); }
+    .language-switch button[aria-pressed="true"] { background: var(--mint); color: var(--green-dark); }
+    .notice { margin-top: 16px; }
+
+    .notice-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 16px;
+      border: 1px solid #ead29a;
+      border-radius: 12px;
+      background: var(--amber-bg);
+      color: #59400e;
+      font-size: 14px;
+    }
+
+    .notice-inner[hidden] { display: none; }
+    .notice-copy { display: flex; align-items: center; gap: 8px; }
+    .notice button { border: 0; background: none; color: inherit; text-decoration: underline; cursor: pointer; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+      align-items: center;
+      gap: 64px;
+      padding-block: 80px 72px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      color: var(--green-dark);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .eyebrow-mark { display: none; }
+    h1 { max-width: 680px; margin: 0; font-size: clamp(40px, 4.4vw, 56px); line-height: 1.08; letter-spacing: -.03em; }
+    .hero-accent { color: var(--green); }
+    .hero-copy { max-width: 36rem; margin: 24px 0 0; color: var(--secondary); font-size: 18px; line-height: 1.6; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+
+    .button {
+      display: inline-flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 20px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background-color .15s var(--ease), border-color .15s var(--ease), transform .12s var(--ease);
+    }
+
+    .button:active { transform: scale(.98); }
+    .button-primary { background: var(--green); color: white; }
+    .button-primary:hover { background: var(--green-dark); }
+    .button-secondary { border-color: var(--line-strong); background: var(--surface); color: var(--ink); }
+    .button-secondary:hover { background: var(--raised); }
+    .button-small { min-height: 36px; padding-inline: 16px; font-size: 14px; }
+    .button:disabled { cursor: not-allowed; opacity: .6; }
+
+    /* Hero: a real case, the moment of the page */
+    .hero-preview {
+      margin: 0;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--surface);
+      box-shadow: var(--float);
+    }
+
+    .preview-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .preview-label { display: block; color: var(--muted); font-size: 13px; }
+    .preview-procedure { display: block; margin-top: 4px; font-size: 16px; font-weight: 500; }
+    .preview-name { margin: 16px 0 0; color: var(--secondary); font-size: 14px; }
+    .preview-rows { display: grid; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+    .preview-row {
+      display: grid;
+      grid-template-columns: 8px minmax(0, 1fr);
+      gap: 4px 12px;
+      align-items: baseline;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+    }
+    .preview-row .dot { align-self: center; }
+    .preview-doc { font-weight: 500; }
+    .preview-state { grid-column: 2; color: var(--muted); font-size: 13px; }
+    .preview-row.is-negative { border-color: rgba(156, 52, 52, .25); background: var(--red-bg); }
+    .preview-row.is-negative .preview-state { color: var(--red); }
+    .preview-row.is-warning { border-color: rgba(128, 83, 11, .22); background: var(--amber-bg); }
+    .preview-row.is-warning .preview-state { color: var(--amber); }
+    .preview-foot { display: flex; align-items: center; gap: 8px; margin-top: 16px; color: var(--secondary); font-size: 14px; }
+    .preview-foot .icon { color: var(--green); }
+    .preview-state .mono { font-size: 12px; }
+
+    .dot { display: inline-block; width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; background: var(--muted); }
+    .dot.positive { background: var(--positive); }
+    .dot.warning { background: #c78a1c; }
+    .dot.negative { background: var(--red); }
+
+    /* Signature: the case code is a counter ticket */
+    .ticket {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 16px;
+      border-radius: 6px;
+      background: var(--mint);
+      color: var(--green-dark);
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      direction: ltr;
+      -webkit-mask: radial-gradient(circle 5px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat,
+                    radial-gradient(circle 5px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
+              mask: radial-gradient(circle 5px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat,
+                    radial-gradient(circle 5px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
+    }
+
+    .language-section { padding-bottom: 72px; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 20px; }
+    .section-heading h2 { margin: 0; font-size: 24px; letter-spacing: -.01em; }
+    .section-heading p { max-width: 30rem; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+    .language-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .language-card {
+      display: flex;
+      min-height: 88px;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 24px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      text-align: start;
+      transition: border-color .15s var(--ease), background-color .15s var(--ease);
+    }
+
+    .language-card:hover { border-color: var(--line-strong); }
+    .language-card[aria-pressed="true"] { border-color: var(--green); }
+    .language-symbol { display: none; }
+    .language-name { display: block; font-size: 17px; font-weight: 500; }
+    .language-hint { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; }
+    .arrow { display: inline-flex; margin-inline-start: auto; color: var(--muted); }
+    .arrow .icon, #read-answer .icon { width: 16px; height: 16px; }
+    .language-card[aria-pressed="true"] .arrow { color: var(--green); }
+
+    .assistant-section { padding-block: 64px 72px; background: var(--band); }
+    .assistant-layout { display: grid; grid-template-columns: minmax(0, .8fr) minmax(360px, 1.2fr); gap: 40px; align-items: start; }
+    .assistant-intro h2 { margin: 0; font-size: clamp(28px, 3.4vw, 36px); line-height: 1.15; letter-spacing: -.015em; }
+    .assistant-intro > p { margin: 16px 0 24px; color: var(--secondary); line-height: 1.7; }
+    .privacy-note { display: flex; gap: 8px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .privacy-note .icon { width: 16px; height: 16px; margin-top: 2px; }
+    .privacy-note strong { color: var(--ink); font-weight: 500; }
+
+    .assistant-card { padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); }
+    .field-label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500; }
+    .select-wrap { margin-bottom: 16px; }
+    select, input[type="text"] {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      background: white;
+      color: var(--ink);
+    }
+
+    .question-wrap { position: relative; }
+    .question-wrap input { padding-inline-end: 56px; }
+    .mic-button {
+      position: absolute;
+      inset-inline-end: 4px;
+      top: 4px;
+      display: grid;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border: 0;
+      border-radius: 8px;
+      background: var(--mint);
+      color: var(--green-dark);
+      cursor: pointer;
+      transition: background-color .15s var(--ease), color .15s var(--ease);
+    }
+    .mic-button:hover { background: #d6eadf; }
+    .mic-button.recording { background: var(--red); color: #fff; animation: mic-live 1.2s var(--ease) infinite; }
+    @keyframes mic-live { 50% { opacity: .72; } }
+
+    .form-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; }
+    .form-hint { color: var(--muted); font-size: 13px; }
+    .form-error { margin: 16px 0 0; color: var(--red); font-size: 14px; line-height: 1.5; }
+    .form-error[hidden] { display: none; }
+    .demo-questions { display: grid; gap: 12px; margin-top: 20px; }
+    .demo-questions[hidden] { display: none; }
+    .demo-questions-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .demo-questions-heading strong { font-size: 14px; font-weight: 500; }
+    .demo-question-buttons { display: grid; gap: 8px; }
+    .demo-question-button { min-height: 48px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); cursor: pointer; font: inherit; font-weight: 500; text-align: start; transition: background-color .15s var(--ease), border-color .15s var(--ease); }
+    .demo-question-button:hover { border-color: var(--line-strong); background: var(--mint); }
+    .demo-question-button:disabled { cursor: wait; opacity: .6; }
+    .answer-panel { margin-top: 20px; padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+    .answer-panel[hidden] { display: none; }
+    .answer-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .answer-label { color: var(--green-dark); font-size: 13px; font-weight: 500; }
+    .answer-text { margin: 12px 0 0; line-height: 1.75; white-space: pre-wrap; }
+    .answer-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .pill { display: inline-flex; min-height: 24px; align-items: center; padding: 4px 8px; border-radius: 6px; background: var(--mint); color: var(--green-dark); font-size: 12px; font-weight: 500; }
+    .pill-demo { background: var(--raised); color: var(--secondary); }
+    .requirement-list { display: grid; gap: 8px; margin-top: 16px; }
+    .requirement-card { padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: white; }
+    .requirement-title { font-weight: 500; line-height: 1.45; }
+    .requirement-source { display: inline-block; margin-top: 4px; color: var(--green-dark); font-size: 13px; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+    .requirement-source[aria-disabled="true"] { color: var(--muted); text-decoration: none; }
+    .requirement-status { display: inline-flex; margin-top: 8px; padding: 4px 8px; border-radius: 6px; background: var(--amber-bg); color: var(--amber); font-size: 12px; font-weight: 500; }
+
+    .services { padding-block: 72px; }
+    .service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 24px; }
+    .service-card { padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+    .service-icon { display: inline-flex; color: var(--green); }
+    .service-icon .icon { width: 20px; height: 20px; }
+    .service-card h3 { margin: 16px 0 8px; font-size: 17px; }
+    .service-card p { margin: 0; color: var(--secondary); font-size: 14px; line-height: 1.6; }
+
+    footer { border-top: 1px solid var(--line); }
+    .footer-inner { display: flex; min-height: 72px; align-items: center; justify-content: space-between; gap: 20px; color: var(--muted); font-size: 13px; }
+    .footer-brand { color: var(--green-dark); font-weight: 600; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    [dir="rtl"] * { letter-spacing: 0 !important; }
+    [dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3 { line-height: 1.35; }
+    [dir="rtl"] .hero-copy, [dir="rtl"] .assistant-intro > p { line-height: 1.8; }
+
+    @media (max-width: 1000px) {
+      .topbar { flex-wrap: wrap; gap: 12px; padding-block: 16px; }
+      .topbar-end { flex: 1 1 100%; justify-content: space-between; gap: 12px; }
+      .secure-note { display: none; }
+      .workflow-nav .button { white-space: nowrap; }
+      .hero { grid-template-columns: 1fr; gap: 40px; padding-block: 56px; }
+    }
+
+    @media (max-width: 800px) {
+      .hero { gap: 32px; padding-block: 48px; }
+      .assistant-layout { grid-template-columns: 1fr; gap: 24px; }
+      .section-heading { align-items: start; flex-direction: column; }
+    }
+
+    @media (max-width: 600px) {
+      .container { width: min(100% - 32px, 500px); }
+      .topbar { min-height: 64px; }
+      .brand { font-size: 17px; }
+      .hero { padding-top: 40px; }
+      h1 { font-size: clamp(36px, 11vw, 44px); }
+      .hero-copy { font-size: 16px; }
+      .hero-preview { padding: 16px; }
+      .hero-actions .button { width: 100%; }
+      .language-cards, .service-grid { grid-template-columns: 1fr; }
+      .language-card { min-height: 80px; }
+      .assistant-section { padding-block: 48px; }
+      .assistant-card { padding: 16px; }
+      .form-actions { align-items: stretch; flex-direction: column; }
+      .form-actions .button { width: 100%; }
+      .footer-inner { align-items: start; flex-direction: column; justify-content: center; padding-block: 16px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="container topbar">
+      <a class="brand" href="#" aria-label="SAHLA, accueil" data-i18n-aria-label="homeLabel">
+        <span class="brand-mark" aria-hidden="true">س</span>
+        <span>SAHLA</span>
+      </a>
+      <div class="topbar-end">
+        <span class="secure-note" data-i18n="secureNote">Vos démarches, en toute simplicité</span>
+        <nav class="workflow-nav" aria-label="Accès rapide">
+          <a class="button button-secondary button-small" href="#case-flow" data-flow-i18n="startFile">Créer un dossier</a>
+          <a class="button button-secondary button-small" href="#officer-flow" data-flow-i18n="officerPortal">Espace agent</a>
+        </nav>
+        <button class="button button-secondary button-small global-read" id="global-read" type="button" data-flow-i18n="readScreen">Lire l’écran</button>
+        <div class="language-switch" role="group" aria-label="Choisir la langue" data-i18n-aria-label="languageGroupLabel">
+          <button type="button" data-language="fr" aria-pressed="true">FR</button>
+          <button type="button" data-language="ar" aria-pressed="false">ع</button>
+          <button type="button" data-language="darija" aria-pressed="false">دار</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="container notice" id="health-notice" role="status" aria-live="polite" hidden>
+      <div class="notice-inner">
+        <div class="notice-copy"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span id="health-message"></span></div>
+        <button id="health-retry" type="button" data-i18n="retry">Réessayer</button>
+      </div>
+    </div>
+
+    <main>
+      <section class="container hero" aria-labelledby="hero-title">
+        <div>
+          <div class="eyebrow"><span data-i18n="eyebrow">Démarches ANAE, DGI et CASNOS</span></div>
+          <h1 id="hero-title"><span data-i18n="heroTitle">Arrivez au guichet</span><br><span class="hero-accent" data-i18n="heroAccent">avec un dossier complet</span></h1>
+          <p class="hero-copy" data-i18n="heroCopy">SAHLA lit vos pièces, signale ce qui manque ou a expiré et vous répond en darija, en arabe ou en français. L’agent reçoit un dossier déjà vérifié.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#case-flow"><span data-flow-i18n="startFile">Créer un dossier</span><svg class="icon icon-dir" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+            <a class="button button-secondary" href="#assistant"><span data-i18n="askCta">Poser une question</span></a>
+          </div>
+        </div>
+        <figure class="hero-preview" aria-labelledby="preview-label">
+          <div class="preview-head">
+            <div>
+              <span class="preview-label" id="preview-label" data-i18n="previewLabel">Exemple de dossier</span>
+              <span class="preview-procedure" data-i18n="previewProcedure">Dossier fiscal · DGI</span>
+            </div>
+            <span class="ticket">SAH-7KQ4MD</span>
+          </div>
+          <p class="preview-name"><bdi>Fatima Benali</bdi></p>
+          <ul class="preview-rows">
+            <li class="preview-row"><span class="dot positive" aria-hidden="true"></span><span class="preview-doc" data-i18n="previewG8">Déclaration d’existence G n°8</span><span class="preview-state" data-i18n="previewOk">Conforme</span></li>
+            <li class="preview-row is-warning"><span class="dot warning" aria-hidden="true"></span><span class="preview-doc" data-i18n="previewBirth">Acte de naissance</span><span class="preview-state" data-i18n="previewVariant">Écrit « Fatma » : l’agent vérifie au guichet</span></li>
+            <li class="preview-row is-negative"><span class="dot negative" aria-hidden="true"></span><span class="preview-doc" data-i18n="previewId">Carte d’identité</span><span class="preview-state"><span data-i18n="previewExpired">Expirée le</span> <time class="mono" datetime="2024-06-05">05/06/2024</time></span></li>
+            <li class="preview-row"><span class="dot positive" aria-hidden="true"></span><span class="preview-doc" data-i18n="previewResidence">Certificat de résidence</span><span class="preview-state" data-i18n="previewOk">Conforme</span></li>
+          </ul>
+          <figcaption class="preview-foot"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/></svg><span data-i18n="previewFoot">Une pièce à remplacer avant de vous déplacer</span></figcaption>
+        </figure>
+      </section>
+
+      <section class="container language-section" id="languages" aria-labelledby="language-title">
+        <div class="section-heading">
+          <h2 id="language-title" data-i18n="languageTitle">Comment souhaitez-vous continuer ?</h2>
+          <p data-i18n="languageCopy">Choisissez votre langue. Les réponses et les informations du service s’afficheront dans cette langue quand elles sont disponibles.</p>
+        </div>
+        <div class="language-cards">
+          <button class="language-card" type="button" data-language="fr" aria-pressed="true" aria-label="Français">
+            <span><span class="language-name">Français</span><span class="language-hint" data-i18n="frenchHint">Continuer en français</span></span><span class="arrow" aria-hidden="true"><svg class="icon icon-dir" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+          <button class="language-card" type="button" data-language="ar" aria-pressed="false" aria-label="العربية">
+            <span><span class="language-name" lang="ar" dir="rtl">العربية</span><span class="language-hint" data-i18n="arabicHint">متابعة باللغة العربية</span></span><span class="arrow" aria-hidden="true"><svg class="icon icon-dir" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+          <button class="language-card" type="button" data-language="darija" aria-pressed="false" aria-label="الدارجة">
+            <span><span class="language-name" lang="ar" dir="rtl">الدارجة</span><span class="language-hint" data-i18n="darijaHint">بالدارجة الجزائرية</span></span><span class="arrow" aria-hidden="true"><svg class="icon icon-dir" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+        </div>
+      </section>
+
+      <section class="assistant-section" id="assistant" aria-labelledby="assistant-title">
+        <div class="container assistant-layout">
+          <div class="assistant-intro">
+            <div class="eyebrow"><span data-i18n="assistantEyebrow">Une réponse appuyée sur les sources</span></div>
+            <h2 id="assistant-title" data-i18n="assistantTitle">Une question sur vos démarches ?</h2>
+            <p data-i18n="assistantCopy">Posez votre question par écrit ou à la voix. Les réponses s’appuient sur le catalogue des procédures et indiquent les pièces qui restent à vérifier.</p>
+            <div class="privacy-note"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg><span data-i18n="privacyNote"><strong>Vos données restent limitées au nécessaire.</strong> Ne saisissez pas de numéro d’identité ni d’information sensible.</span></div>
+          </div>
+
+          <div class="assistant-card">
+            <form id="ask-form">
+              <div class="select-wrap">
+                <label class="field-label" for="procedure-select" data-i18n="procedureLabel">Démarche (facultatif)</label>
+                <select id="procedure-select" name="procedure_id">
+                  <option value="" data-i18n="allProcedures">Toutes les démarches</option>
+                </select>
+              </div>
+              <label class="field-label" for="question" data-i18n="questionLabel">Votre question</label>
+              <div class="question-wrap">
+                <input id="question" name="question" type="text" maxlength="1000" required autocomplete="off" placeholder="Ex. Quels documents dois-je préparer ?" data-i18n-placeholder="questionPlaceholder">
+                <button class="mic-button" id="mic-button" type="button" aria-label="Dicter ma question" title="Dicter ma question" data-i18n-title="dictateQuestion"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></button>
+              </div>
+              <div class="form-actions">
+                <span class="form-hint" id="voice-status" aria-live="polite" data-i18n="voiceHint">Votre réponse s’affichera ici.</span>
+                <button class="button button-primary" id="ask-button" type="submit"><span data-i18n="sendQuestion">Envoyer la question</span></button>
+              </div>
+              <p class="form-error" id="ask-error" role="alert" hidden></p>
+            </form>
+
+            <section class="demo-questions" id="demo-questions" aria-label="Questions de démonstration" data-i18n-aria-label="demoQuestionsTitle" hidden>
+              <div class="demo-questions-heading">
+                <strong data-i18n="demoQuestionsTitle">Questions de démo</strong>
+                <span class="pill pill-demo" data-i18n="demoBadge">Pré-enregistré</span>
+              </div>
+              <div class="demo-question-buttons" id="demo-question-buttons"></div>
+            </section>
+
+            <section class="answer-panel" id="answer-panel" aria-live="polite" aria-atomic="true" hidden>
+              <div class="answer-topline">
+                <span class="answer-label" data-i18n="answerLabel">Réponse de SAHLA</span>
+                <button class="button button-secondary button-small" id="read-answer" type="button" aria-label="Lire la réponse à voix haute"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6a1.4 1.4 0 0 1-1 .4H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/></svg><span data-i18n="readAloud">Écouter</span></button>
+              </div>
+              <p class="answer-text" id="answer-text"></p>
+              <div class="answer-meta" id="answer-meta"></div>
+              <div class="requirement-list" id="requirement-list"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section class="workflow-section" id="case-flow" aria-labelledby="case-flow-title">
+        <div class="container">
+          <div class="workflow-heading">
+            <div>
+              <span class="eyebrow"><span data-flow-i18n="citizenEyebrow">Espace citoyen</span></span>
+              <h2 id="case-flow-title" data-flow-i18n="caseFlowTitle">Préparez votre dossier</h2>
+              <p data-flow-i18n="caseFlowIntro">Choisissez une démarche pour commencer. Votre code de dossier reste sur cet appareil.</p>
+            </div>
+            <button class="button button-secondary" id="resume-case" type="button" hidden data-flow-i18n="resumeCase">Reprendre mon dossier</button>
+          </div>
+          <div class="flow-message" id="citizen-message" role="status" aria-live="polite" hidden></div>
+          <form class="workflow-card case-form" id="case-form">
+            <div class="form-grid">
+              <div class="field">
+                <label for="case-procedure" data-flow-i18n="procedure">Démarche</label>
+                <select id="case-procedure" name="procedure_id" required>
+                  <option value="" data-flow-i18n="chooseProcedure">Choisissez une démarche</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="citizen-name-latin" data-flow-i18n="nameLatin">Nom (alphabet latin)</label>
+                <input id="citizen-name-latin" name="citizen_name_latin" autocomplete="name" minlength="2" maxlength="120" required>
+              </div>
+              <div class="field">
+                <label for="citizen-name-arabic" data-flow-i18n="nameArabic">Nom en arabe (facultatif)</label>
+                <input id="citizen-name-arabic" name="citizen_name_arabic" dir="rtl" lang="ar" maxlength="120">
+              </div>
+            </div>
+            <button class="button button-primary" type="submit" data-flow-i18n="createCase">Créer mon dossier</button>
+          </form>
+
+          <div id="case-workspace" hidden>
+            <div class="case-summary workflow-card">
+              <div>
+                <span class="eyebrow" data-flow-i18n="yourCase">Votre dossier</span>
+                <strong id="case-code-display" class="case-code"></strong>
+                <p id="case-name-display" class="muted"></p>
+              </div>
+              <div class="case-summary-actions">
+                <span id="case-status-display" class="status-pill"></span>
+                <button class="button button-secondary button-small" id="clear-case" type="button" data-flow-i18n="clearCase">Effacer ce dossier</button>
+              </div>
+            </div>
+
+            <section class="workflow-card" aria-labelledby="requirements-title">
+              <div class="card-heading">
+                <div><h3 id="requirements-title" data-flow-i18n="checklistTitle">Liste des pièces</h3><p class="muted" data-flow-i18n="checklistHint">Les exigences non vérifiées sont signalées.</p></div>
+                <button class="button button-secondary button-small" id="refresh-case" type="button" data-flow-i18n="refresh">Actualiser</button>
+              </div>
+              <div id="requirement-checklist" class="checklist" aria-live="polite"></div>
+              <div id="bring-in-person" class="bring-in-person" hidden></div>
+            </section>
+
+            <section class="workflow-card" aria-labelledby="documents-title">
+              <div class="card-heading">
+                <div><h3 id="documents-title" data-flow-i18n="documentsTitle">Mes documents</h3><p class="muted" data-flow-i18n="documentsHint">Ajoutez de 1 à 10 pages du même document.</p></div>
+                <button class="button button-secondary button-small" id="show-demo-documents" type="button" data-flow-i18n="tryDemo">Essayer les documents de démonstration</button>
+              </div>
+              <form id="upload-form" class="upload-form">
+                <label for="document-files" class="upload-drop">
+                  <span class="upload-symbol"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span>
+                  <span data-flow-i18n="uploadLabel">Choisir ou photographier des pages</span>
+                  <span class="muted" data-flow-i18n="uploadHint">PDF, JPEG, PNG ou WEBP · maximum 10 Mo par fichier</span>
+                </label>
+                <input id="document-files" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" capture="environment" multiple hidden>
+                <div id="selected-files" class="selected-files" aria-live="polite"></div>
+                <button class="button button-primary" id="upload-submit" type="submit" disabled data-flow-i18n="upload">Téléverser et analyser</button>
+              </form>
+              <div id="demo-document-list" class="demo-document-list" hidden></div>
+              <div id="document-list" class="document-list" aria-live="polite"></div>
+            </section>
+
+            <section class="workflow-card verdict-card" aria-labelledby="verdict-title">
+              <div class="card-heading">
+                <div><h3 id="verdict-title" data-flow-i18n="verdictTitle">État du dossier</h3><p id="verdict-summary" class="muted" data-flow-i18n="verdictEmpty">Ajoutez un document pour commencer la vérification.</p></div>
+                <button class="button button-secondary button-small" id="read-verdict" type="button" data-flow-i18n="readAloud">Lire à voix haute</button>
+              </div>
+              <div id="verdict-items" class="verdict-list" aria-live="polite"></div>
+              <div id="officer-missing-list" class="missing-citizen" hidden></div>
+              <div id="qr-panel" class="qr-panel" hidden>
+                <div><span class="success-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><h3 data-flow-i18n="dossierReady">Votre dossier est prêt</h3><p data-flow-i18n="showAtCounter">Présentez ce QR code au guichet.</p><strong id="qr-case-code" class="case-code"></strong></div>
+                <canvas id="qr-canvas" width="240" height="240" aria-label="QR code du dossier"></canvas>
+                <button class="button button-primary" id="issue-qr" type="button" data-flow-i18n="showQr">Afficher mon QR code</button>
+              </div>
+            </section>
+
+            <section class="workflow-card" aria-labelledby="reminders-title">
+              <div class="card-heading">
+                <div><h3 id="reminders-title" data-flow-i18n="deadlinesTitle">Échéances et rappels</h3><p class="muted" data-flow-i18n="deadlinesHint">Consultez les dates disponibles et ajoutez-les à votre calendrier.</p></div>
+                <button class="button button-secondary button-small" id="load-deadlines" type="button" data-flow-i18n="loadDeadlines">Voir les échéances</button>
+              </div>
+              <div id="deadline-list" class="deadline-list"></div>
+            </section>
+
+            <section class="workflow-card" aria-labelledby="signature-title">
+              <div class="card-heading"><div><h3 id="signature-title" data-flow-i18n="signatureTitle">Signature (optionnelle)</h3><p class="muted" data-flow-i18n="signatureHint">Signez dans la zone, puis enregistrez votre signature.</p></div></div>
+              <canvas id="signature-canvas" class="signature-canvas" width="900" height="240" aria-label="Zone de signature"></canvas>
+              <div class="inline-actions">
+                <button class="button button-secondary button-small" id="clear-signature" type="button" data-flow-i18n="clearSignature">Effacer</button>
+                <button class="button button-primary button-small" id="save-signature" type="button" data-flow-i18n="saveSignature">Enregistrer la signature</button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section class="workflow-section officer-section" id="officer-flow" aria-labelledby="officer-title">
+        <div class="container">
+          <div class="workflow-heading">
+            <div>
+              <span class="eyebrow"><span data-flow-i18n="officerEyebrow">Espace agent</span></span>
+              <h2 id="officer-title" data-flow-i18n="officerTitle">Vérification au guichet</h2>
+              <p data-flow-i18n="officerIntro">Connectez-vous pour consulter un dossier et envoyer une liste complète des pièces manquantes.</p>
+            </div>
+            <button class="button button-secondary button-small" id="officer-logout" type="button" hidden data-flow-i18n="logout">Déconnexion</button>
+          </div>
+          <div class="flow-message" id="officer-message" role="status" aria-live="polite" hidden></div>
+          <form class="workflow-card officer-login" id="officer-login-form">
+            <div class="form-grid">
+              <div class="field"><label for="officer-email" data-flow-i18n="email">Courriel</label><input id="officer-email" type="email" autocomplete="username" required></div>
+              <div class="field"><label for="officer-password" data-flow-i18n="password">Mot de passe</label><input id="officer-password" type="password" autocomplete="current-password" required></div>
+            </div>
+            <button class="button button-primary" type="submit" data-flow-i18n="login">Se connecter</button>
+          </form>
+          <div id="officer-workspace" hidden>
+            <form class="workflow-card officer-lookup" id="officer-lookup-form">
+              <div class="field"><label for="officer-case-code" data-flow-i18n="caseCode">Code du dossier</label><input id="officer-case-code" autocomplete="off" placeholder="SAH-XXXXXX" required></div>
+              <div class="inline-actions">
+                <button class="button button-primary" type="submit" data-flow-i18n="openCase">Ouvrir le dossier</button>
+                <button class="button button-secondary" id="start-scan" type="button" data-flow-i18n="scanQr">Scanner un QR code</button>
+              </div>
+              <video id="qr-video" class="qr-video" playsinline hidden></video>
+            </form>
+            <div id="officer-case-view" hidden>
+              <h3 id="officer-case-summary" class="officer-case-summary"></h3>
+              <div class="officer-columns">
+                <section class="workflow-card"><h3 data-flow-i18n="officialRequirements">Exigences et sources</h3><div id="officer-requirements"></div></section>
+                <section class="workflow-card"><h3 data-flow-i18n="caseDocuments">Documents et vérifications</h3><div id="officer-documents"></div></section>
+              </div>
+              <div class="workflow-card officer-actions">
+                <div class="inline-actions">
+                  <button class="button button-primary" id="validate-case" type="button" data-flow-i18n="validate">Valider le dossier</button>
+                  <button class="button button-secondary" id="begin-missing-list" type="button" data-flow-i18n="sendMissing">Envoyer la liste des pièces manquantes</button>
+                </div>
+                <form id="missing-list-form" hidden>
+                  <h3 data-flow-i18n="missingPreviewTitle">Préparer la liste</h3>
+                  <div id="missing-requirements" class="checklist"></div>
+                  <label for="missing-free-text" data-flow-i18n="otherMissing">Autre pièce (en français)</label>
+                  <input id="missing-free-text" maxlength="300">
+                  <label for="missing-note" data-flow-i18n="noteFrench">Note en français (facultatif)</label>
+                  <textarea id="missing-note" rows="3" maxlength="1000"></textarea>
+                  <div id="missing-preview" class="missing-preview" hidden></div>
+                  <div class="inline-actions">
+                    <button class="button button-secondary" id="preview-missing" type="button" data-flow-i18n="preview">Aperçu</button>
+                    <button class="button button-primary" id="confirm-missing" type="submit" disabled data-flow-i18n="confirmSend">Confirmer l’envoi</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="container services" aria-labelledby="services-title">
+        <div class="section-heading">
+          <h2 id="services-title" data-i18n="servicesTitle">Ce que fait SAHLA</h2>
+          <p data-i18n="servicesCopy">SAHLA prépare le dossier avec vous. La décision reste à l’administration.</p>
+        </div>
+        <div class="service-grid">
+          <article class="service-card">
+            <span class="service-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span>
+            <h3 data-i18n="serviceAskTitle">Une réponse sourcée</h3>
+            <p data-i18n="serviceAskCopy">Chaque réponse renvoie à la page officielle de la démarche. Écrivez ou parlez, en darija, en arabe ou en français.</p>
+          </article>
+          <article class="service-card">
+            <span class="service-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/></svg></span>
+            <h3 data-i18n="serviceDocsTitle">Des pièces vérifiées avant la file</h3>
+            <p data-i18n="serviceDocsCopy">Carte expirée, nom écrit autrement, page illisible : SAHLA le signale avant votre passage au guichet.</p>
+          </article>
+          <article class="service-card">
+            <span class="service-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg></span>
+            <h3 data-i18n="serviceCounterTitle">L’agent garde la décision</h3>
+            <p data-i18n="serviceCounterCopy">SAHLA prépare, l’agent valide. Les conditions d’éligibilité sont toujours vérifiées par une personne.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container footer-inner"><span class="footer-brand">SAHLA</span><span data-i18n="footerNote">Assistant d’information. Les exigences viennent du catalogue des procédures.</span></div>
+    </footer>
+    <div class="sr-only" id="page-status" role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+    (() => {
+      const apiBase = document.querySelector('meta[name="api-base-url"]').content.replace(/\/+$/, "");
+      const supportedLanguages = ["fr", "ar", "darija"];
+      const translations = {
+        fr: {
+          secureNote: "Vos démarches, en toute simplicité", retry: "Réessayer", demoBanner: "Mode démo — configurez une clé Gemini pour activer l’IA en direct", backendUnavailable: "Le service est momentanément indisponible. Vérifiez la connexion au serveur puis réessayez.",
+          previewLabel: "Exemple de dossier", previewProcedure: "Dossier fiscal · DGI", previewG8: "Déclaration d’existence G n°8", previewOk: "Conforme", previewBirth: "Acte de naissance", previewVariant: "Écrit « Fatma » : l’agent vérifie au guichet", previewId: "Carte d’identité", previewExpired: "Expirée le", previewResidence: "Certificat de résidence", previewFoot: "Une pièce à remplacer avant de vous déplacer",
+          homeLabel: "SAHLA, accueil", languageGroupLabel: "Choisir la langue", eyebrow: "Démarches ANAE, DGI et CASNOS", heroTitle: "Arrivez au guichet", heroAccent: "avec un dossier complet", heroCopy: "SAHLA lit vos pièces, signale ce qui manque ou a expiré et vous répond en darija, en arabe ou en français. L’agent reçoit un dossier déjà vérifié.", askCta: "Poser une question",
+          languageTitle: "Comment souhaitez-vous continuer ?", languageCopy: "Choisissez votre langue. Les réponses et les informations du service s’afficheront dans cette langue quand elles sont disponibles.", frenchHint: "Continuer en français", arabicHint: "متابعة باللغة العربية", darijaHint: "بالدارجة الجزائرية", assistantEyebrow: "Réponses tirées des pages officielles", assistantTitle: "Une question sur vos démarches ?", assistantCopy: "Posez votre question par écrit ou à la voix. Les réponses s’appuient sur le catalogue des procédures et indiquent les pièces qui restent à vérifier.", privacyNote: "<strong>Vos données restent limitées au nécessaire.</strong> Ne saisissez pas de numéro d’identité ni d’information sensible.",
+          procedureLabel: "Démarche (facultatif)", allProcedures: "Toutes les démarches", questionLabel: "Votre question", questionPlaceholder: "Ex. Quels documents dois-je préparer ?", voiceHint: "Votre réponse s’affichera ici.", dictateQuestion: "Dicter ma question", sendQuestion: "Envoyer la question", answerLabel: "Réponse de SAHLA", readAloud: "Écouter", loading: "Recherche d’une réponse…", requiredQuestion: "Écrivez votre question pour continuer.", questionFailed: "Impossible d’obtenir une réponse pour le moment.", askAtCounter: "À vérifier au guichet", citation: "Élément cité", sourceUnavailable: "Source non indiquée dans le catalogue.", toVerify: "À vérifier — information non confirmée", demoLabel: "Réponse préenregistrée (démo)", demoQuestionsTitle: "Questions de démo", demoBadge: "Pré-enregistré", outOfScope: "Pour cette question, veuillez vous renseigner auprès du guichet.", servicesTitle: "Ce que fait SAHLA", servicesCopy: "SAHLA prépare le dossier avec vous. La décision reste à l’administration.", serviceAskTitle: "Une réponse sourcée", serviceAskCopy: "Chaque réponse renvoie à la page officielle de la démarche. Écrivez ou parlez, en darija, en arabe ou en français.", serviceDocsTitle: "Des pièces vérifiées avant la file", serviceDocsCopy: "Carte expirée, nom écrit autrement, page illisible : SAHLA le signale avant votre passage au guichet.", serviceCounterTitle: "L’agent garde la décision", serviceCounterCopy: "SAHLA prépare, l’agent valide. Les conditions d’éligibilité sont toujours vérifiées par une personne.", footerNote: "Assistant d’information. Les exigences viennent du catalogue des procédures.", voiceUnsupported: "La saisie vocale n’est pas disponible dans ce navigateur.", voiceListening: "Je vous écoute…", voiceError: "La saisie vocale a échoué. Vous pouvez écrire votre question.", healthRetrying: "Vérification de la connexion…", proceduresUnavailable: "Impossible de charger le catalogue des démarches.", voiceRecording: "Je vous écoute… touchez à nouveau le micro pour envoyer (55 s max).", voiceSending: "Gemini écoute votre question…"
+        },
+        ar: {
+          secureNote: "إجراءاتك، ببساطة", retry: "إعادة المحاولة", demoBanner: "وضع تجريبي — أضف مفتاح Gemini لتفعيل الذكاء الاصطناعي المباشر", backendUnavailable: "الخدمة غير متاحة مؤقتًا. تحقق من الاتصال بالخادم ثم أعد المحاولة.",
+          previewLabel: "مثال لملف", previewProcedure: "الملف الجبائي · DGI", previewG8: "تصريح بالوجود G رقم 8", previewOk: "مطابق", previewBirth: "شهادة الميلاد", previewVariant: "مكتوب «Fatma»: يتحقق الموظف في الشبّاك", previewId: "بطاقة التعريف", previewExpired: "انتهت صلاحيتها في", previewResidence: "شهادة الإقامة", previewFoot: "وثيقة واحدة يجب استبدالها قبل التنقل",
+          homeLabel: "سهلة، الصفحة الرئيسية", languageGroupLabel: "اختر اللغة", eyebrow: "إجراءات ANAE وDGI وCASNOS", heroTitle: "تقدّم إلى الشبّاك", heroAccent: "بملف كامل", heroCopy: "تقرأ سهلة وثائقك، وتنبّهك إلى الناقص منها أو المنتهي الصلاحية، وتجيبك بالدارجة أو العربية أو الفرنسية. ويستلم الموظف ملفًا تم التحقق منه مسبقًا.", askCta: "اطرح سؤالًا",
+          languageTitle: "كيف تريد المتابعة؟", languageCopy: "اختر لغتك. ستظهر الإجابات ومعلومات الخدمة بها عند توفرها.", frenchHint: "المتابعة بالفرنسية", arabicHint: "المتابعة باللغة العربية", darijaHint: "بالدارجة الجزائرية", assistantEyebrow: "إجابات مأخوذة من الصفحات الرسمية", assistantTitle: "هل لديك سؤال حول إجراءاتك؟", assistantCopy: "اكتب سؤالك أو أمْلِه صوتيًا. تستند الإجابات إلى دليل الإجراءات وتوضح الوثائق التي تحتاج إلى التحقق.", privacyNote: "<strong>نطلب المعلومات الضرورية فقط.</strong> لا تُدخل رقم الهوية أو أي معلومات حساسة.",
+          procedureLabel: "الإجراء (اختياري)", allProcedures: "جميع الإجراءات", questionLabel: "سؤالك", questionPlaceholder: "مثال: ما الوثائق التي يجب تحضيرها؟", voiceHint: "ستظهر الإجابة هنا.", dictateQuestion: "أملِ سؤالك", sendQuestion: "إرسال السؤال", answerLabel: "إجابة سهلة", readAloud: "استمع", loading: "جارٍ البحث عن إجابة…", requiredQuestion: "اكتب سؤالك للمتابعة.", questionFailed: "تعذر الحصول على إجابة الآن.", askAtCounter: "يرجى الاستفسار في الشباك", citation: "المتطلب المذكور", sourceUnavailable: "لم يُذكر المصدر في الدليل.", toVerify: "يحتاج إلى التحقق — المعلومة غير مؤكدة", demoLabel: "إجابة مسجلة مسبقًا (تجريبية)", demoQuestionsTitle: "أسئلة تجريبية", demoBadge: "مسجّل مسبقًا", outOfScope: "يرجى الاستفسار في الشباك بخصوص هذا السؤال.", servicesTitle: "ما تقوم به سهلة", servicesCopy: "تساعدك سهلة على تحضير الملف، ويبقى القرار للإدارة.", serviceAskTitle: "إجابة مع مصدرها", serviceAskCopy: "كل إجابة تحيل إلى الصفحة الرسمية للإجراء. اكتب أو تكلّم، بالدارجة أو العربية أو الفرنسية.", serviceDocsTitle: "وثائق مُراجَعة قبل الطابور", serviceDocsCopy: "بطاقة منتهية الصلاحية، اسم مكتوب بشكل مختلف، صفحة غير مقروءة: تنبّهك سهلة قبل ذهابك إلى الشبّاك.", serviceCounterTitle: "القرار للموظف", serviceCounterCopy: "سهلة تحضّر والموظف يصادق. شروط الأهلية يتحقق منها دائمًا شخص.", footerNote: "مساعد للإعلام. المتطلبات مأخوذة من دليل الإجراءات.", voiceUnsupported: "الإملاء الصوتي غير متاح في هذا المتصفح.", voiceListening: "نستمع إليك…", voiceError: "تعذر الإملاء الصوتي. يمكنك كتابة سؤالك.", healthRetrying: "جارٍ التحقق من الاتصال…", proceduresUnavailable: "تعذر تحميل دليل الإجراءات.", voiceRecording: "نستمع إليك… اضغط على الميكروفون مرة أخرى للإرسال (55 ثانية كحد أقصى).", voiceSending: "Gemini يستمع إلى سؤالك…"
+        },
+        darija: {
+          secureNote: "إجراءاتك، ببساطة", retry: "عاود المحاولة", demoBanner: "وضع تجريبي — أضف مفتاح Gemini لتفعيل الذكاء الاصطناعي المباشر", backendUnavailable: "الخدمة ما راهيش متوفرة مؤقتًا. تحقق من الاتصال بالخادم وعاود المحاولة.",
+          previewLabel: "مثال تاع ملف", previewProcedure: "الملف الجبائي · DGI", previewG8: "تصريح بالوجود G رقم 8", previewOk: "مطابق", previewBirth: "شهادة الميلاد", previewVariant: "مكتوب «Fatma»: الموظف يتحقق في الشبّاك", previewId: "كارطة التعريف", previewExpired: "فاتت صلاحيتها في", previewResidence: "شهادة الإقامة", previewFoot: "وثيقة وحدة لازم تبدلها قبل ما تروح",
+          homeLabel: "سهلة، الصفحة الرئيسية", languageGroupLabel: "اختار اللغة", eyebrow: "إجراءات ANAE وDGI وCASNOS", heroTitle: "روح للشبّاك", heroAccent: "بملف كامل", heroCopy: "سهلة تقرا الوراق تاعك، تقولك واش ناقص ولا واش فاتت صلاحيتو، وتجاوبك بالدارجة ولا بالعربية ولا بالفرنسية. والموظف يلقى الملف مراجَع من قبل.", askCta: "اسقسي سؤال",
+          languageTitle: "كيفاش تحب تكمل؟", languageCopy: "اختار لغتك. الإجابات ومعلومات الخدمة يبانولك بهاد اللغة كي تكون متوفرة.", frenchHint: "كمل بالفرنسية", arabicHint: "كمل بالعربية", darijaHint: "بالدارجة الجزائرية", assistantEyebrow: "إجابات من الصفحات الرسمية", assistantTitle: "عندك سؤال على الإجراءات؟", assistantCopy: "اكتب سؤالك ولا قولُه بالصوت. الإجابات تعتمد على دليل الإجراءات وتبيّن الوثائق اللي لازم تتأكد منها.", privacyNote: "<strong>نطلبو غير المعلومات الضرورية.</strong> ما تكتبش رقم بطاقة الهوية ولا معلومات حساسة.",
+          procedureLabel: "الإجراء (اختياري)", allProcedures: "كامل الإجراءات", questionLabel: "سؤالك", questionPlaceholder: "مثال: واش من وثائق لازم نحضّر؟", voiceHint: "الإجابة تبان هنا.", dictateQuestion: "قول سؤالك بالصوت", sendQuestion: "ابعث السؤال", answerLabel: "إجابة سهلة", readAloud: "اسمع", loading: "نقلبو على إجابة…", requiredQuestion: "اكتب سؤالك باش تكمل.", questionFailed: "ما قدرناش نجيبو إجابة درك.", askAtCounter: "اسقسي في الشباك", citation: "الوثيقة المذكورة", sourceUnavailable: "المصدر ما راهوش مذكور في الدليل.", toVerify: "لازم التأكد — المعلومة مازالت مش مؤكدة", demoLabel: "إجابة مسجلة من قبل (تجريبية)", demoQuestionsTitle: "أسئلة تجريبية", demoBadge: "مسجلة من قبل", outOfScope: "على هاد السؤال، اسقسي في الشباك.", servicesTitle: "واش تدير سهلة", servicesCopy: "سهلة تعاونك تحضّر الملف، والقرار يبقى للإدارة.", serviceAskTitle: "إجابة بالمصدر تاعها", serviceAskCopy: "كل إجابة تبيّنلك الصفحة الرسمية تاع الإجراء. اكتب ولا هدر، بالدارجة ولا بالعربية ولا بالفرنسية.", serviceDocsTitle: "الوراق مراجعة قبل الصف", serviceDocsCopy: "كارطة فاتت صلاحيتها، اسم مكتوب بطريقة أخرى، صفحة ما تتقراش: سهلة تقولهالك قبل ما تروح للشبّاك.", serviceCounterTitle: "القرار عند الموظف", serviceCounterCopy: "سهلة تحضّر والموظف يصادق. شروط الأهلية ديما يتحقق منها شخص.", footerNote: "مساعد للمعلومات. المتطلبات جاية من دليل الإجراءات.", voiceUnsupported: "الإملاء بالصوت ما راهوش متوفر في هاد المتصفح.", voiceListening: "راني نسمعلك…", voiceError: "ما قدرناش نكتبو بالصوت. تقدر تكتب سؤالك.", healthRetrying: "نتحققو من الاتصال…", proceduresUnavailable: "ما قدرناش نحملو دليل الإجراءات.", voiceRecording: "راني نسمعلك… اضغط على الميكرو مرة أخرى باش تبعث (55 ثانية على الأكثر).", voiceSending: "Gemini راه يسمع سؤالك…"
+        }
+      };
+
+      let language = "fr";
+      let procedures = [];
+      let healthState = "checking";
+      let proceduresError = false;
+      let lastAnswer = "";
+      let activeAudio = null;
+      const $ = (selector) => document.querySelector(selector);
+      const healthNotice = $("#health-notice");
+      const healthMessage = $("#health-message");
+      const form = $("#ask-form");
+      const questionInput = $("#question");
+      const askButton = $("#ask-button");
+      const errorBox = $("#ask-error");
+      const answerPanel = $("#answer-panel");
+      const answerText = $("#answer-text");
+      const answerMeta = $("#answer-meta");
+      const requirementList = $("#requirement-list");
+      const pageStatus = $("#page-status");
+      const procedureSelect = $("#procedure-select");
+
+      const text = (key) => translations[language][key] || translations.fr[key] || key;
+      const localize = (value) => {
+        if (!value || typeof value !== "object") return "";
+        return value[language] || (language === "darija" && value.ar) || value.fr || value.ar || "";
+      };
+
+      function setLanguage(nextLanguage, speakName) {
+        if (!supportedLanguages.includes(nextLanguage)) return;
+        language = nextLanguage;
+        const isArabic = nextLanguage !== "fr";
+        const langName = nextLanguage === "fr" ? "fr" : nextLanguage === "darija" ? "ar-DZ" : "ar";
+        document.documentElement.lang = langName;
+        document.documentElement.dir = isArabic ? "rtl" : "ltr";
+        document.title = nextLanguage === "fr" ? "SAHLA — Vos démarches, plus simplement" : "سهلة — إجراءاتك، ببساطة";
+        document.querySelectorAll("[data-i18n]").forEach((node) => {
+          const value = text(node.dataset.i18n);
+          if (node.dataset.i18n === "privacyNote") node.innerHTML = value;
+          else node.textContent = value;
+        });
+        document.querySelectorAll("[data-i18n-placeholder]").forEach((node) => {
+          node.placeholder = text(node.dataset.i18nPlaceholder);
+        });
+        document.querySelectorAll("[data-i18n-aria-label]").forEach((node) => {
+          node.setAttribute("aria-label", text(node.dataset.i18nAriaLabel));
+        });
+        document.querySelectorAll("[data-i18n-title]").forEach((node) => {
+          node.title = text(node.dataset.i18nTitle);
+        });
+        document.querySelectorAll("[data-language]").forEach((button) => {
+          button.setAttribute("aria-pressed", String(button.dataset.language === nextLanguage));
+        });
+        $("#mic-button").setAttribute("aria-label", text("dictateQuestion"));
+        $("#read-answer").setAttribute("aria-label", text("readAloud"));
+        renderHealthStatus();
+        if (proceduresError) pageStatus.textContent = text("proceduresUnavailable");
+        window.dispatchEvent(new CustomEvent("sahla:language", { detail: nextLanguage }));
+        if (speakName && "speechSynthesis" in window) {
+          const names = { fr: "Français", ar: "العربية", darija: "الدارجة" };
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(new SpeechSynthesisUtterance(names[nextLanguage]));
+        }
+        renderProcedures();
+      }
+
+      function localizedError(errorBody) {
+        const message = errorBody && errorBody.error && errorBody.error.message;
+        return localize(message) || text("questionFailed");
+      }
+
+      async function request(path, options) {
+        const headers = new Headers(options && options.headers ? options.headers : {});
+        if (path.startsWith("/cases/")) {
+          try {
+            const savedCase = JSON.parse(localStorage.getItem("sahla_case") || "null");
+            if (savedCase && savedCase.case_token) headers.set("X-Case-Token", savedCase.case_token);
+          } catch (_) {
+            throw new Error(text("backendUnavailable"));
+          }
+        }
+        if (path.startsWith("/officer/")) {
+          const officerToken = sessionStorage.getItem("sahla_officer_token");
+          if (officerToken) headers.set("Authorization", "Bearer " + officerToken);
+        }
+        const controller = new AbortController();
+        const timeoutMs = path === "/health" || path === "/procedures" ? 8000 : 50000;
+        let timeout;
+        const timeoutRequest = new Promise((_, reject) => {
+          timeout = setTimeout(() => {
+            controller.abort();
+            reject(new Error(text("backendUnavailable")));
+          }, timeoutMs);
+        });
+        try {
+          const response = await Promise.race([
+            fetch(apiBase + path, { ...options, headers, signal: controller.signal }),
+            timeoutRequest
+          ]);
+          if (!response.ok) {
+            let body = null;
+            try { body = await response.json(); } catch (_) { /* The API may return an empty error body. */ }
+            const error = new Error(localizedError(body));
+            error.status = response.status;
+            error.body = body;
+            throw error;
+          }
+          if (response.status === 204) return null;
+          return response.json();
+        } finally {
+          clearTimeout(timeout);
+        }
+      }
+
+      async function checkHealth() {
+        healthState = "checking";
+        renderHealthStatus();
+        try {
+          const health = await request("/health");
+          healthState = health.demo_mode ? "demo" : "healthy";
+        } catch (_) {
+          healthState = "unavailable";
+        }
+        renderHealthStatus();
+      }
+
+      function renderHealthStatus() {
+        if (healthState === "healthy") {
+          healthNotice.hidden = true;
+          return;
+        }
+        healthNotice.hidden = false;
+        healthMessage.textContent = healthState === "demo"
+          ? text("demoBanner")
+          : healthState === "checking"
+            ? text("healthRetrying")
+            : text("backendUnavailable");
+      }
+
+      function renderProcedures() {
+        const selected = procedureSelect.value;
+        procedureSelect.replaceChildren();
+        const allOption = document.createElement("option");
+        allOption.value = "";
+        allOption.textContent = text("allProcedures");
+        procedureSelect.append(allOption);
+        procedures.forEach((procedure) => {
+          const option = document.createElement("option");
+          option.value = procedure.id;
+          option.textContent = localize(procedure.title) || procedure.id;
+          procedureSelect.append(option);
+        });
+        if (procedures.some((procedure) => procedure.id === selected)) procedureSelect.value = selected;
+      }
+
+      async function loadProcedures() {
+        try {
+          const data = await request("/procedures");
+          if (!Array.isArray(data)) throw new Error(text("proceduresUnavailable"));
+          procedures = data;
+          proceduresError = false;
+          renderProcedures();
+          window.dispatchEvent(new CustomEvent("sahla:procedures", { detail: data }));
+        } catch (_) {
+          proceduresError = true;
+          pageStatus.textContent = text("proceduresUnavailable");
+        }
+      }
+
+      function appendPill(container, label, className) {
+        const pill = document.createElement("span");
+        pill.className = "pill" + (className ? " " + className : "");
+        pill.textContent = label;
+        container.append(pill);
+      }
+
+      function renderCitations(requirements, citedIds) {
+        requirementList.replaceChildren();
+        const cited = requirements.filter((item) => citedIds.includes(item.id));
+        cited.forEach((item) => {
+          const card = document.createElement("article");
+          card.className = "requirement-card";
+          const label = document.createElement("div");
+          label.className = "requirement-title";
+          label.textContent = localize(item.label) || item.document_type;
+          card.append(label);
+          if (item.source) {
+            const sourceLabel = document.createElement("a");
+            sourceLabel.className = "requirement-source";
+            sourceLabel.textContent = item.source.title || text("citation");
+            const sourceUrl = item.source.url;
+            if (sourceUrl) {
+              try {
+                const url = new URL(sourceUrl);
+                if (url.protocol === "https:" || url.protocol === "http:") {
+                  sourceLabel.href = url.href;
+                  sourceLabel.target = "_blank";
+                  sourceLabel.rel = "noopener noreferrer";
+                } else {
+                  sourceLabel.setAttribute("aria-disabled", "true");
+                }
+              } catch (_) {
+                sourceLabel.setAttribute("aria-disabled", "true");
+              }
+            } else {
+              sourceLabel.setAttribute("aria-disabled", "true");
+            }
+            card.append(sourceLabel);
+          } else {
+            const sourceLabel = document.createElement("span");
+            sourceLabel.className = "requirement-source";
+            sourceLabel.setAttribute("aria-disabled", "true");
+            sourceLabel.textContent = text("sourceUnavailable");
+            card.append(sourceLabel);
+          }
+          if (item.status === "to_verify") {
+            const status = document.createElement("div");
+            status.className = "requirement-status";
+            status.textContent = text("toVerify");
+            card.append(status);
+          }
+          requirementList.append(card);
+        });
+      }
+
+      function resolveAudioUrl(audioPath) {
+        const audioUrl = new URL(apiBase + audioPath);
+        if (audioUrl.origin !== new URL(apiBase).origin) throw new Error("Invalid audio URL");
+        return audioUrl;
+      }
+
+      async function playAnswer() {
+        if (!lastAnswer) return;
+        if (activeAudio) {
+          activeAudio.pause();
+          activeAudio = null;
+        }
+        try {
+          const response = await request("/tts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: lastAnswer, language })
+          });
+          if (response && response.audio_url) {
+            const audioUrl = resolveAudioUrl(response.audio_url);
+            activeAudio = new Audio(audioUrl.href);
+            await activeAudio.play();
+            return;
+          }
+        } catch (_) {
+          // Use the browser voice when TTS is not configured or unavailable.
+        }
+        if ("speechSynthesis" in window) {
+          const utterance = new SpeechSynthesisUtterance(lastAnswer);
+          utterance.lang = language === "fr" ? "fr-FR" : "ar-DZ";
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(utterance);
+        }
+      }
+
+      async function answerQuestion(question, demoQuestionId) {
+        const procedureId = procedureSelect.value || null;
+        errorBox.hidden = true;
+        answerPanel.hidden = true;
+        askButton.disabled = true;
+        askButton.setAttribute("aria-busy", "true");
+        askButton.querySelector("[data-i18n]").textContent = text("loading");
+        try {
+          const answer = await request(demoQuestionId ? "/assistant/ask-demo" : "/assistant/ask", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(demoQuestionId
+              ? { demo_question_id: demoQuestionId }
+              : { question, language_hint: language, procedure_id: procedureId, want_audio: false })
+          });
+          await showAnswer(answer, procedureId);
+        } catch (error) {
+          errorBox.textContent = error.message || text("questionFailed");
+          errorBox.hidden = false;
+        } finally {
+          askButton.disabled = false;
+          askButton.removeAttribute("aria-busy");
+          askButton.querySelector("[data-i18n]").textContent = text("sendQuestion");
+        }
+      }
+
+      async function showAnswer(answer, procedureId) {
+          lastAnswer = answer.answer || "";
+          answerText.textContent = lastAnswer;
+          answerMeta.replaceChildren();
+          if (answer.demo) appendPill(answerMeta, text("demoLabel"), "pill-demo");
+          if (answer.out_of_scope) appendPill(answerMeta, text("askAtCounter"), "");
+
+          let selectedProcedure = procedures.find((item) => item.id === answer.procedure_id);
+          if (!selectedProcedure && procedureId) selectedProcedure = procedures.find((item) => item.id === procedureId);
+          if (answer.cited_requirement_ids && answer.cited_requirement_ids.length && selectedProcedure) {
+            const detail = await request("/procedures/" + encodeURIComponent(selectedProcedure.id));
+            renderCitations(detail.requirements || [], answer.cited_requirement_ids);
+          } else {
+            requirementList.replaceChildren();
+          }
+          answerPanel.hidden = false;
+          if (answer.audio_url) {
+            const audioUrl = resolveAudioUrl(answer.audio_url);
+            activeAudio = new Audio(audioUrl.href);
+            activeAudio.play().catch(() => {});
+          }
+      }
+
+      async function loadDemoQuestions() {
+        const section = $("#demo-questions");
+        const buttons = $("#demo-question-buttons");
+        try {
+          const demoQuestions = await request("/demo/questions");
+          if (!Array.isArray(demoQuestions)) throw new Error(text("questionFailed"));
+          buttons.replaceChildren();
+          demoQuestions.forEach((demoQuestion) => {
+            if (!demoQuestion || typeof demoQuestion.id !== "string" || typeof demoQuestion.transcript !== "string") return;
+            const button = document.createElement("button");
+            button.className = "demo-question-button";
+            button.type = "button";
+            button.textContent = demoQuestion.transcript;
+            button.addEventListener("click", () => {
+              questionInput.value = demoQuestion.transcript;
+              answerQuestion(demoQuestion.transcript, demoQuestion.id);
+            });
+            buttons.append(button);
+          });
+          section.hidden = buttons.childElementCount === 0;
+        } catch (error) {
+          section.hidden = true;
+          pageStatus.textContent = error.message || text("questionFailed");
+        }
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const question = questionInput.value.trim();
+        if (!question) {
+          errorBox.textContent = text("requiredQuestion");
+          errorBox.hidden = false;
+          questionInput.focus();
+          return;
+        }
+        answerQuestion(question);
+      });
+
+      document.querySelectorAll("[data-language]").forEach((button) => {
+        button.addEventListener("click", () => setLanguage(button.dataset.language, true));
+      });
+      $("#health-retry").addEventListener("click", checkHealth);
+      $("#read-answer").addEventListener("click", playAnswer);
+
+      // Voice question: record in the browser, Gemini transcribes the Darija and answers (POST /assistant/ask-audio).
+      let recorder = null;
+      let recordTimer = null;
+      const micButton = $("#mic-button");
+
+      async function sendVoiceQuestion(blob, mimeType) {
+        const procedureId = procedureSelect.value || null;
+        const type = (mimeType || "audio/webm").split(";")[0];
+        const extension = type.includes("ogg") ? "ogg" : type.includes("mp4") ? "mp4" : "webm";
+        const formData = new FormData();
+        formData.append("audio", new File([blob], "question." + extension, { type }));
+        formData.append("language_hint", language);
+        if (procedureId) formData.append("procedure_id", procedureId);
+        errorBox.hidden = true;
+        answerPanel.hidden = true;
+        askButton.disabled = true;
+        micButton.disabled = true;
+        $("#voice-status").textContent = text("voiceSending");
+        try {
+          const answer = await request("/assistant/ask-audio", { method: "POST", body: formData });
+          if (answer.transcript) questionInput.value = answer.transcript;
+          await showAnswer(answer, procedureId);
+          if (!answer.audio_url) playAnswer();
+          $("#voice-status").textContent = text("voiceHint");
+        } catch (error) {
+          errorBox.textContent = error.message || text("questionFailed");
+          errorBox.hidden = false;
+          $("#voice-status").textContent = text("voiceError");
+        } finally {
+          askButton.disabled = false;
+          micButton.disabled = false;
+        }
+      }
+
+      micButton.addEventListener("click", async () => {
+        if (recorder && recorder.state === "recording") {
+          recorder.stop();
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+          $("#voice-status").textContent = text("voiceUnsupported");
+          return;
+        }
+        let stream;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        } catch (_) {
+          $("#voice-status").textContent = text("voiceError");
+          return;
+        }
+        const preferred = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus", "audio/mp4"]
+          .find((type) => MediaRecorder.isTypeSupported(type));
+        const chunks = [];
+        recorder = new MediaRecorder(stream, preferred ? { mimeType: preferred } : undefined);
+        recorder.ondataavailable = (event) => { if (event.data && event.data.size) chunks.push(event.data); };
+        recorder.onstop = () => {
+          window.clearTimeout(recordTimer);
+          stream.getTracks().forEach((track) => track.stop());
+          micButton.classList.remove("recording");
+          micButton.setAttribute("aria-pressed", "false");
+          const mimeType = recorder.mimeType || preferred || "audio/webm";
+          recorder = null;
+          const blob = new Blob(chunks, { type: mimeType });
+          if (blob.size) sendVoiceQuestion(blob, mimeType);
+          else $("#voice-status").textContent = text("voiceError");
+        };
+        recorder.start();
+        micButton.classList.add("recording");
+        micButton.setAttribute("aria-pressed", "true");
+        $("#voice-status").textContent = text("voiceRecording");
+        recordTimer = window.setTimeout(() => {
+          if (recorder && recorder.state === "recording") recorder.stop();
+        }, 55000);
+      });
+
+      window.SAHLA = {
+        apiBase,
+        request,
+        localize,
+        text,
+        getLanguage: () => language
+      };
+      window.dispatchEvent(new CustomEvent("sahla:ready"));
+      setLanguage("fr", false);
+      checkHealth();
+      loadProcedures();
+      loadDemoQuestions();
+    })();
+  </script>
+  <script src="workflows.js"></script>
+</body>
+</html>

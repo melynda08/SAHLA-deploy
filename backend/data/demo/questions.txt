@@ -1,0 +1,10 @@
+# Demo questions recorded by scripts/ai_record_demo.py (one per line). Edit with the team.
+# Re-record after the procedure files change (DGI items are still being verified by Person 6).
+wach lazemni bach nfta7 dossier fiscal?
+واش لازمني باش نفتح الملف الجبائي؟
+kifach nsajel auto-entrepreneur?
+CASNOS chhal 3andi wa9t bach nsarah?
+wach lazem carte auto-entrepreneur l CASNOS?
+Quels documents faut-il pour ouvrir le dossier fiscal ?
+chhal nkhalass impôt f l3am?
+wach dossier ta3i yetqbel?

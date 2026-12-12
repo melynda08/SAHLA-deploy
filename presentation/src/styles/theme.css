@@ -1,0 +1,48 @@
+/* SAHLA Design Tokens — Strictly derived from the visual identity */
+
+:root {
+  /* Core Palette */
+  --bg-obsidian: #050B0D;
+  --teal-deep: #10272B;
+  --teal-secondary: #18383C;
+  --panel-bg: #142B30;
+
+  /* Text */
+  --text-primary: #F0F4F1;
+  --text-secondary: #B7C8C5;
+  --text-muted: rgba(183, 200, 197, 0.62);
+
+  /* Accents */
+  --accent-highlight: #83C9BD;
+  --accent-warm: #D5B77A;
+
+  /* Semantic Validation States (restrained, executive) */
+  --state-valid: #6EC4A8;
+  --state-valid-bg: rgba(110, 196, 168, 0.08);
+  --state-valid-border: rgba(110, 196, 168, 0.32);
+
+  --state-warning: #D5B77A;
+  --state-warning-bg: rgba(213, 183, 122, 0.08);
+  --state-warning-border: rgba(213, 183, 122, 0.34);
+
+  --state-blocked: #C96D6D;
+  --state-blocked-bg: rgba(201, 109, 109, 0.08);
+  --state-blocked-border: rgba(201, 109, 109, 0.34);
+
+  /* Restrained Glass Surfaces */
+  --glass-surface: rgba(20, 43, 48, 0.44);
+  --glass-surface-strong: rgba(20, 43, 48, 0.64);
+  --glass-surface-subtle: rgba(16, 39, 43, 0.30);
+  --glass-border: rgba(131, 201, 189, 0.14);
+  --glass-border-strong: rgba(131, 201, 189, 0.28);
+  --hairline: rgba(183, 200, 197, 0.14);
+
+  /* Typography */
+  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Easing */
+  --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-gentle: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
